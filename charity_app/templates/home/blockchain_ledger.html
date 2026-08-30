@@ -1,0 +1,138 @@
+{% extends "layouts/main_layout.html" %}
+{% load static %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero-wrap hero-wrap-2" style="background-image: url('{% static "images/bg_blockchain.jpg" %}');">
+  <div class="overlay" style="background: linear-gradient(45deg, #1a1a1a, #2f89fc); opacity: 0.85;"></div>
+  <div class="container">
+    <div class="row no-gutters slider-text align-items-center justify-content-center">
+      <div class="col-md-9 text-center">
+        <h1 class="mb-2 bread font-weight-bold text-white">Immutable Donation Ledger</h1>
+        <p class="text-white-50">Every donation is permanently recorded and verifiable</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SUMMARY -->
+<section class="ftco-section bg-light">
+  <div class="container">
+    <div class="row text-center">
+
+      <div class="col-md-4">
+        <div class="p-4 bg-white shadow rounded">
+          <h3 class="text-primary">₹ {{ total_amount }}</h3>
+          <small>Total On Blockchain</small>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="p-4 bg-white shadow rounded">
+          <h3 class="text-primary">{{ total_blocks }}</h3>
+          <small>Total Blocks</small>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="p-4 bg-white shadow rounded">
+          <h3 class="text-primary">{{ total_donors }}</h3>
+          <small>Unique Donors</small>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- LEDGER -->
+<section class="ftco-section">
+  <div class="container">
+    <div class="row mb-4 text-center">
+      <div class="col">
+        <h2>Live Donation Blockchain</h2>
+        <p>Every row is cryptographically linked to the previous block</p>
+      </div>
+    </div>
+
+    <div class="table-responsive bg-white shadow rounded p-4">
+      <table class="table table-bordered">
+        <thead class="thead-dark text-center">
+          <tr>
+            <th>#</th>
+            <th>Donor</th>
+            <th>Campaign</th>
+            <th>Amount</th>
+            <th>Previous Hash</th>
+            <th>Transaction Hash</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+
+        <tbody style="font-family: monospace;">
+          {% for block in ledger %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+
+            <td>
+              {% if block.donation.donor.anonymous_allowed %}
+                Anonymous
+              {% else %}
+                {{ block.donation.donor.first_name }} {{ block.donation.donor.last_name }}
+              {% endif %}
+            </td>
+
+            <td>{{ block.donation.campaign.title }}</td>
+
+            <td class="text-success font-weight-bold">₹ {{ block.donation.amount }}</td>
+
+            <td class="text-muted">
+              {{ block.previous_hash|slice:":10" }}...
+            </td>
+
+            <td class="text-primary">
+              {{ block.transaction_hash|slice:":12" }}...
+            </td>
+
+            <td>{{ block.block_timestamp|date:"d M Y H:i" }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center text-danger">
+              No blockchain records yet
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- WHY BLOCKCHAIN -->
+<section class="ftco-section bg-dark text-white">
+  <div class="container text-center">
+    <h2>Why Blockchain?</h2>
+    <p class="text-white-50">
+      Your donations are secured using cryptographic hashes. Once recorded,
+      they cannot be changed by anyone – not even us.
+    </p>
+
+    <div class="row mt-4">
+      <div class="col-md-4">
+        <h5>🔒 Tamper Proof</h5>
+        <p class="small">Blocks are cryptographically sealed.</p>
+      </div>
+      <div class="col-md-4">
+        <h5>🌍 Public Audit</h5>
+        <p class="small">Anyone can verify donations.</p>
+      </div>
+      <div class="col-md-4">
+        <h5>⚡ Instant Verification</h5>
+        <p class="small">Live ledger updates after every payment.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

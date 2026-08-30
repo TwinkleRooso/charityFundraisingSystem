@@ -1,0 +1,76 @@
+
+from django.urls import path
+from . import views
+from django.conf import settings
+from django.conf.urls.static import static
+
+urlpatterns = [
+    path('', views.home, name='home'),
+    path('login/', views.login, name='login'),
+    path('add_admin/', views.add_admin, name='add_admin'),
+    path('register/<str:type>/', views.register, name='register'),
+    path('about/', views.about, name='about'),
+    path('donate/', views.donations, name='donations'),
+    path('campaigns/', views.campaigns, name='campaigns'),
+    path('how_it_works/', views.how_it_works, name='how_it_works'),
+    path('volunteer_registration/', views.volunteer_registration, name='volunteer_registration'),
+    path('blockchain_ledger/', views.blockchain_ledger, name='blockchain_ledger'),
+    path('fund_reports/', views.fund_reports, name='fund_reports'),
+    path('impact/', views.impact, name='impact'),
+    path('complaints/', views.complaints, name='complaints'),
+    path('password_reset/', views.password_reset, name='password_reset'),
+    path('profile/', views.profile, name='profile'),
+    path('preferences', views.preferences, name='preferences'),
+    path('logout/', views.logout_view, name='logout_url'),
+    path('donors/', views.donors_view, name='donors_view'),
+    path('admin_/ngo/', views.ngo, name='ngo'),
+    path('urgent_causes/', views.urgent_causes, name='urgent_causes'),
+    path('notifications/', views.notifications, name='notifications'),
+    path('donor_dashboard/', views.donor_dashboard, name='donor_dashboard'),
+    path('admin_dashboard/', views.admin_dashboard, name='admin_dashboard'),
+    path("toggle-org-status/", views.toggle_org_status, name="toggle_org_status"),
+    path("ngo_dashboard/", views.ngo_dashboard, name="ngo_dashboard"),
+    path("manage_campaigns/", views.manage_campaigns, name='manage_campaigns'),
+    path('toggle-campaign-status/', views.toggle_campaign_status, name='toggle_campaign_status'),
+    path('payment/<int:id>/', views.payment, name="payment"),
+    path('payment-success/<int:donation_id>/', views.payment_success, name="payment_success"),
+    path('payment-failed/<int:donation_id>/', views.payment_failed, name="payment_failed"),
+    path('campaign_categories/', views.campaign_categories, name='campaign_categories'),
+    path('trending/', views.trending_campaigns_view, name='trending_campaigns'),
+    path('campaign_gallery/', views.campaign_gallery, name='campaign_gallery'),
+    path('ngo_campaign_analytics',views.ngo_campaign_analytics,name='ngo_campaign_analytics'),
+    path("ngo/fund-use/<int:campaign_id>/", views.fund_utilization_add, name="fund_utilization_add"),
+    path("ngo/live-donations/", views.ngo_live_donations, name="ngo_live_donations"),
+    path("ngo/donors/", views.ngo_donor_list, name="ngo_donor_list"),
+    path("ngo/wallet/", views.ngo_wallet, name="ngo_wallet"),
+    path("ngo/transactions/", views.ngo_transactions, name="ngo_transactions"),
+    path('notification/read/<int:id>/', views.mark_notification_read, name='mark_notification_read'),
+    path('ngos/<int:ngo_id>/view/', views.ngo_proof_view, name='ngo_proof_view'),
+    path('ngos/<int:ngo_id>/verify/', views.verify_ngo, name='verify_ngo'),
+    path("ngo/profile-update/", views.ngo_profile_update, name="ngo_profile_update"),
+    path('campaign/<int:id>/', views.campaign_detail, name='campaign_detail'),
+    path("get-campaigns/<int:category_id>/", views.get_campaigns, name="get_campaigns"),
+    path('request-extension/',views.request_campaign_extension,name='request_extension'),
+    path("download-receipt/<int:donation_id>/",views.download_receipt_pdf,name="download_receipt"),
+    path("admin-extension-requests/",views.admin_extension_requests,name="admin_extension_requests"),    
+    path("update-extension-status/",views.update_extension_status,name="update_extension_status"),
+    path('forgot-password/', views.forgot_password, name='forgot_password'),
+    path('verify-user/<int:user_id>/', views.verify_user, name='verify_user'),
+    path('reset-password/<int:user_id>/', views.reset_password, name='reset_password'),
+    path('anonymous_allowed/', views.anonymous_allowed, name='anonymous_allowed'),
+    path('delete_account/', views.delete_account, name='delete_account'),
+    path("check-phone/", views.check_phone, name="check_phone"),
+    path("check-email/", views.check_email),
+    path("check-username/", views.check_username),
+    path("check-ngo-name/", views.check_trust_name),
+    path("user_found/", views.user_found, name="user_found"),
+    path("admin_view/ngo_detailedview/<int:id>", views.ngo_detailedview,name="ngo_detailedview"),
+    path("addutilization_images/", views.addutilization_images, name="addutilization_images"),
+    path("viewfundutilization_images/<int:id>", views.viewfundutilization_images, name="viewfundutilization_images")
+]
+if settings.DEBUG:
+    urlpatterns += static(
+        settings.STATIC_URL,
+        document_root=settings.STATIC_ROOT
+    )
+

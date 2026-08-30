@@ -1,0 +1,39 @@
+   <style>
+    /* 1. Animated Gradient Background */
+    .animated-bg {
+        background: linear-gradient(-45deg, #0b0d0f, #1a1c1e, #0b0d0f, #2f89fc1a);
+        background-size: 400% 400%;
+        animation: gradientBG 15s ease infinite;
+        position: relative;
+        overflow: hidden;
+    }
+
+    @keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    /* 2. Floating Background Particles */
+    .shape {
+        position: absolute;
+        background: rgba(47, 137, 252, 0.1);
+        border-radius: 50%;
+        filter: blur(50px);
+        z-index: 0;
+        animation: float 20s infinite alternate;
+    }
+
+    @keyframes float {
+        0% { transform: translate(0, 0); }
+        100% { transform: translate(100px, 50px); }
+    }
+
+    /* 3. Subtle Image Hover Animation */
+    .animated-img {
+        transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .img-wrap:hover .animated-img {
+        transform: scale(1.05) rotate(-3deg);
+    }
+</style>

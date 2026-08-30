@@ -1,0 +1,76 @@
+{% extends "layouts/main_layout.html" %}
+{% block content %}
+{% load static %}
+
+        {% include "styles/header_animation.html" %}
+
+<section class="ftco-section bg-dark animated-bg" style="padding: 10em 0 8em 0;">
+  <div class="shape" style="width: 300px; height: 300px; top: -100px; left: -50px;"></div>
+  <div class="shape" style="width: 200px; height: 200px; bottom: 50px; right: 10%; animation-delay: 2s;"></div>
+
+  <div class="container" style="position: relative; z-index: 1;">
+    <div class="row align-items-center">
+      <div class="col-md-7 ftco-animate">
+        <span class="subheading" style="color: #2f89fc; font-weight: 700; display: block; letter-spacing: 2px;">Who We Are & What We Stand For</span>
+        <h1 class="text-white mb-4" style="font-size: 4rem; font-weight: 900; line-height: 1.1;">Together We Create <br>Lasting Change</h1>
+        <p class="text-white-50 mb-5" style="font-size: 1.25rem;">Supporting lives with compassion, accountability, and care.</p>
+        <div class="d-flex">
+            <a href="{% url 'login' %}" class="btn btn-primary p-4 px-5 mr-2" style="border-radius: 0; transition: 0.3s; box-shadow: 0 4px 15px rgba(47, 137, 252, 0.3);">Join the Mission</a>
+            <a href="#" class="btn btn-outline-white p-4 px-5" style="border-radius: 0; transition: 0.3s;">Our Impact</a>
+        </div>
+      </div>
+      
+      <div class="col-md-5 d-none d-md-block ftco-animate">
+        <div class="img-wrap shadow-lg" style="border: 10px solid rgba(255,255,255,0.05); transform: rotate(3deg); overflow: hidden; background: #000;">
+            <img src="{% static 'home/images/image_6.jpg' %}" class="img-fluid animated-img" alt="Volunteer" style="opacity: 0.9;">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+    <section class="ftco-section">
+      <div class="container">
+        
+        <div class="row align-items-center mb-5 pb-5">
+          <div class="col-md-6 pr-md-5 ftco-animate">
+            <div class="display-1 text-light font-weight-bold" style="font-size: 80px; opacity: 0.3;">01</div>
+            <h2 class="mb-4">Select a Meaningful Cause</h2>
+            <p>Our platform hosts a curated list of urgent needs. Whether it’s providing emergency food relief or funding a child's education for a year, you choose where your heart takes you.</p>
+            <p><span class="icon-check text-primary mr-2"></span> Verified NGO Partners</p>
+            <p><span class="icon-check text-primary mr-2"></span> Urgent Priority Flags</p>
+          </div>
+          <div class="col-md-6 ftco-animate">
+            <div class="img rounded shadow-lg" style="background-image: url({% static 'home/images/conceptual-digital-art-diversity-around-world2.jpg' %}); height: 350px;"></div>
+          </div>
+        </div>
+
+        <div class="row align-items-center mb-5 pb-5">
+          <div class="col-md-6 order-md-last pl-md-5 ftco-animate">
+            <div class="display-1 text-light font-weight-bold" style="font-size: 80px; opacity: 0.3;">02</div>
+            <h2 class="mb-4">Give with Confidence</h2>
+            <p>We use industry-standard encryption to protect your data. You can make a one-time gift or set up a recurring monthly donation to provide steady support for long-term projects.</p>
+            <p><a href="{% url 'login' %}" class="btn btn-primary px-4 py-2">Start a Donation</a></p>
+          </div>
+          <div class="col-md-6 ftco-animate">
+            <div class="img rounded shadow-lg" style="background-image: url({% static 'home/images/conceptual-digital-art-diversity-around-world3.jpg' %}); height: 350px;"></div>
+          </div>
+        </div>
+
+        <div class="row align-items-center">
+          <div class="col-md-6 pr-md-5 ftco-animate">
+            <div class="display-1 text-light font-weight-bold" style="font-size: 80px; opacity: 0.3;">03</div>
+            <h2 class="mb-4">Monitor the Change</h2>
+            <p>Transparency is our promise. Once the project begins, you'll receive a personalized "Impact Report" via email containing photos, testimonials, and data on how the funds were used.</p>
+            <p><i>Real-time updates, direct to your inbox.</i></p>
+          </div>
+          <div class="col-md-6 ftco-animate">
+            <div class="img rounded shadow-lg" style="background-image: url({% static 'home/images/conceptual-digital-art-diversity-around-world.jpg' %}); height: 350px;"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+{% endblock content %}

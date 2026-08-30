@@ -1,0 +1,1 @@
+default_app_config = 'charity_app.apps.CharityAppConfig'

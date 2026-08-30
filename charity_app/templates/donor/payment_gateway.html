@@ -1,0 +1,63 @@
+{% extends "layouts/donor_layout.html" %}
+{% block content %}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0 rounded-4">
+
+                <div class="card-body p-5 text-center">
+
+                    <h3 class="mb-3 fw-bold text-primary">Secure Payment</h3>
+                    <p class="text-muted">Complete your donation</p>
+                    <hr>
+
+                    <div class="mb-4">
+                        <h5 class="fw-semibold">{{ donation.campaign.title }}</h5>
+                        <p class="text-muted small">
+                            Your contribution helps bring change 💖
+                        </p>
+                    </div>
+
+                    <form method="POST" action="{% url 'payment' donation.id %}">
+                        {% csrf_token %}
+
+                        <div class="mb-4 text-start">
+                            <label for="donationAmount" class="form-label fw-bold">Donation Amount (₹)</label>
+                            <input type="number" class="form-control" id="donationAmount" name="donation_amount" 
+                                   
+                                   min="100"  max="{{ donation.amount }}" value="{{amount}}" required>
+
+                            <div class="d-flex justify-content-between mt-1">
+                                <small class="text-muted">
+                                    Collected ₹{{ donation.collected_amount }}
+                                </small>
+                                <small class="text-muted">
+                                    Max ₹{{ donation.target_amount }}
+                                </small>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            Pay
+                        </button>
+                    </form>
+
+                    <a href="{% url 'payment_failed' donation.id %}" 
+                       class="btn btn-outline-danger w-100 py-2 mt-2">
+                       Cancel Payment
+                    </a>
+
+                    <p class="text-muted mt-3 small">
+                        🔒 100% Secure Payments
+                    </p>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

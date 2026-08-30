@@ -1,0 +1,106 @@
+{% extends "layouts/ngo_layout.html" %}
+{% block content %}
+
+<div class="container py-4">
+
+<div class="card shadow-lg border-0">
+<div class="card-body">
+
+<h4 class="fw-bold mb-4">🏢 Update NGO Profile</h4>
+
+<form method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+
+<div class="row">
+
+<!-- NGO Name -->
+<div class="col-md-6 mb-3">
+<label class="form-label">NGO Name</label>
+<input type="text" name="trust_name"
+       class="form-control"
+       value="{{ ngo.trust_name }}" readonly>
+</div>
+
+<!-- Registration No -->
+<div class="col-md-6 mb-3">
+<label class="form-label">Registration Number</label>
+<input type="text"
+       class="form-control"
+       value="{{ ngo.registration_no }}"
+       readonly>
+</div>
+
+<!-- Contact Person -->
+<div class="col-md-6 mb-3">
+<label class="form-label">Contact Person</label>
+<input type="text" name="contact_person"
+       class="form-control"
+       value="{{ ngo.managing_trustee_name }}" required>
+       <label class="form-label">Contact Person</label>
+<input type="text" name="phone"
+       class="form-control"
+       value="{{ ngo.user.phone }}" required>
+</div>
+
+<!-- Address -->
+<div class="col-md-6 mb-3">
+<label class="form-label">Address</label>
+<textarea name="address"
+          class="form-control"
+          rows="4"
+          required>{{ ngo.registered_office_address }}</textarea>
+</div>
+
+</div>
+
+<hr>
+<h5 class="mb-3">📄 Update Documents</h5>
+
+<div class="row">
+
+<div class="col-md-4 mb-3">
+<label>Registratered Trust Deed</label>
+<input type="file" name="registration_certificate" class="form-control">
+</div>
+
+{% comment %} <div class="col-md-4 mb-3">
+<label>PAN Card</label>
+<input type="file" name="pan_card" class="form-control">
+</div> {% endcomment %}
+
+<div class="col-md-4 mb-3">
+<label>12A Certificate</label>
+<input type="file" name="certificate_12a" class="form-control">
+</div>
+
+
+
+
+</div>
+
+<hr>
+
+<button class="btn btn-primary px-4">
+Update Profile
+</button>
+
+</form>
+{% if messages %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    {% for message in messages %}
+    Swal.fire({
+      title: "{{ message.tags|title }}",
+      text: "{{ message }}",
+      icon: "{{ message.tags }}"
+    });
+    {% endfor %}
+});
+</script>
+{% endif %}
+</div>
+</div>
+
+</div>
+
+{% endblock %}

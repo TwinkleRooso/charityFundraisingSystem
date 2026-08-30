@@ -1,0 +1,100 @@
+{% extends "layouts/main_layout.html" %}
+{% block content %}
+{% load static %}
+{% load humanize %}
+{% include "styles/header_animation.html" %}
+
+<section class="ftco-section bg-dark animated-bg" style="padding: 10em 0 8em 0;">
+  <div class="shape" style="width: 300px; height: 300px; top: -100px; left: -50px;"></div>
+  <div class="shape" style="width: 200px; height: 200px; bottom: 50px; right: 10%; animation-delay: 2s;"></div>
+
+  <div class="container" style="position: relative; z-index: 1;">
+    <div class="row align-items-center">
+      <div class="col-md-7 ftco-animate">
+        <span class="subheading" style="color: #2f89fc; font-weight: 700; display: block; letter-spacing: 2px;">Who We Are & What We Stand For</span>
+        <h1 class="text-white mb-4" style="font-size: 4rem; font-weight: 900; line-height: 1.1;">Together We Create <br>Lasting Change</h1>
+        <p class="text-white-50 mb-5" style="font-size: 1.25rem;">Supporting lives with compassion, accountability, and care.</p>
+        <div class="d-flex">
+            <a href="#apply" class="btn btn-primary p-4 px-5 mr-2" style="border-radius: 0; transition: 0.3s; box-shadow: 0 4px 15px rgba(47, 137, 252, 0.3);">Join the Mission</a>
+            <a href="{% url 'login' %}" class="btn btn-outline-white p-4 px-5" style="border-radius: 0; transition: 0.3s;">Our Impact</a>
+        </div>
+      </div>
+      
+      <div class="col-md-5 d-none d-md-block ftco-animate">
+        <div class="img-wrap shadow-lg" style="border: 10px solid rgba(255,255,255,0.05); transform: rotate(3deg); overflow: hidden; background: #000;">
+            <img src="{% static 'home/images/image_2.jpg' %}" class="img-fluid animated-img" alt="Volunteer" style="opacity: 0.9;">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+    <section class="ftco-section bg-light">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-4 ftco-animate">
+            <div class="p-4 bg-white shadow-sm text-center border-top border-primary" style="border-width: 5px !important;">
+                <span class="text-uppercase small font-weight-bold text-muted">Total Funds Raised </span>
+                <h2 class="mb-0 font-weight-bold text-dark mt-2">
+                  ₹{{ total_donated|intcomma }}
+                </h2>
+            </div>
+          </div>
+          <div class="col-md-4 ftco-animate">
+            <div class="p-4 bg-white shadow-sm text-center border-top border-success" style="border-width: 5px !important;">
+                <span class="text-uppercase small font-weight-bold text-muted">Active Campaigns</span>
+                <h2 class="mb-0 font-weight-bold text-dark mt-2">{{ active_percent|floatformat:0 }}%</h2>
+            </div>
+          </div>
+          <div class="col-md-4 ftco-animate">
+            <div class="p-4 bg-white shadow-sm text-center border-top border-info" style="border-width: 5px !important;">
+                <span class="text-uppercase small font-weight-bold text-muted">Completed Campaigns</span>
+                <h2 class="mb-0 font-weight-bold text-dark mt-2">{{ completed_percent|floatformat:0 }}%</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ftco-section">
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col-md-5 ftco-animate">
+            <h2 class="mb-4">Utilization by Sector</h2>
+            
+            <div class="progress-wrap mt-5">
+              {% for i in category_data %}
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="font-weight-bold">{{ i.name }}</span>
+                        <span>{{ i.count }} campaigns ({{ i.percent|floatformat:0 }}%)</span>
+                    </div>
+
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-info" 
+                            style="width: {{ i.percent }}%">
+                        </div>
+                    </div>
+                </div>
+              {% endfor %}
+            </div>
+
+          </div>
+
+          <div class="col-md-6 ftco-animate">
+            <div class="bg-dark p-5 rounded text-white shadow-lg">
+                <h3 class="text-white mb-4">Financial Integrity</h3>
+                <p class="text-white-50">Our financial records are audited quarterly by independent third-party firms. We maintain a "Platinum" transparency rating.</p>
+                <hr style="border-color: rgba(255,255,255,0.1);">
+                <ul class="list-unstyled">
+                    <li class="mb-3"><span class="icon-check-circle text-success mr-2"></span> Zero-waste policy in logistics</li>
+                    <li class="mb-3"><span class="icon-check-circle text-success mr-2"></span> Direct-to-beneficiary fund transfers</li>
+                    <li class="mb-3"><span class="icon-check-circle text-success mr-2"></span> Open-source project bidding</li>
+                </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+{% endblock content %}

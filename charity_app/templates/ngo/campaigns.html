@@ -1,0 +1,325 @@
+{% extends 'layouts/ngo_layout.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container-fluid py-4">
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+<h4 class="fw-bold">Campaigns</h4>
+
+<button class="btn btn-primary"
+data-bs-toggle="modal"
+data-bs-target="#addCampaignModal">
++ Add Campaign
+</button>
+</div>
+
+
+{% for i in Campaigns_list %}
+
+<div class="card border-0 shadow-sm mb-4 searchable-item"
+data-title="{{ i.title }} {{ i.description }} {{ i.ngo.trust_name }} {{ i.status }}">
+
+<div class="row g-0 align-items-center">
+
+<div class="col-md-4">
+<img src="{% static i.documents.first.file %}"
+class="img-fluid h-100 w-100 rounded-start"
+style="object-fit:cover;">
+</div>
+
+<div class="col-md-8">
+
+<div class="card-body">
+
+<div class="d-flex justify-content-between">
+
+<div>
+
+<span class="badge
+{% if i.status == 'active' %}bg-success
+{% elif i.status == 'pending' %}bg-primary
+{% elif i.status == 'blocked' %}bg-danger
+{% elif i.status == 'completed' %}bg-info
+{% else %}bg-secondary{% endif %}">
+
+{{ i.status }}
+
+</span>
+
+<h5 class="fw-semibold mt-2">
+{{i.title}}
+</h5>
+
+<small class="text-muted">
+NGO : {{i.ngo.trust_name}}
+</small>
+
+</div>
+
+<small class="text-muted">
+Ends : {{i.end_date}}
+</small>
+
+</div>
+
+<p class="text-muted mt-3">
+{{i.description}}
+</p>
+
+<!-- Progress -->
+<div class="mb-3">
+
+<div class="d-flex justify-content-between small">
+<span>₹ {{ i.collected_amount }}</span>
+<span>Goal ₹ {{ i.target_amount }}</span>
+</div>
+
+<div class="progress mt-1" style="height:7px;">
+<div class="progress-bar bg-success"
+style="width:{{i.progress_percent}}%">
+</div>
+</div>
+
+<small>
+{{i.progress_percent}}% funded
+</small>
+
+</div>
+
+
+<div class="d-flex gap-2">
+
+<!-- Urgent Button -->
+
+<form method="post"
+action="{% url 'manage_campaigns' %}">
+
+{% csrf_token %}
+
+<input type="hidden" name="campaign_id" value="{{i.id}}">
+<input type="hidden" name="action" value="toggle_urgent">
+
+<button class="btn btn-sm
+{% if i.is_urgent %}btn-danger{% else %}btn-outline-danger{% endif %}">
+
+{% if i.is_urgent %}
+Remove Urgent
+{% else %}
+Mark Urgent
+{% endif %}
+
+</button>
+
+</form>
+
+
+<!-- Extend Campaign Button -->
+
+<button class="btn btn-sm btn-outline-primary"
+data-bs-toggle="modal"
+data-bs-target="#extendModal{{i.id}}">
+
+Extend Campaign
+
+</button>
+
+</div>
+
+</div>
+</div>
+</div>
+</div>
+
+   
+
+<!-- EXTEND CAMPAIGN MODAL -->
+
+<div class="modal fade"
+id="extendModal{{i.id}}"
+tabindex="-1">
+
+<div class="modal-dialog">
+
+<div class="modal-content">
+
+<form method="POST"
+action="{% url 'request_extension' %}">
+
+{% csrf_token %}
+
+<input type="hidden"
+name="campaign_id"
+value="{{i.id}}">
+
+<div class="modal-header">
+
+<h5 class="modal-title">
+Extend Campaign
+</h5>
+
+<button type="button"
+class="btn-close"
+data-bs-dismiss="modal">
+</button>
+
+</div>
+
+
+<div class="modal-body">
+
+<div class="mb-3">
+
+<label>Current End Date</label>
+
+<input type="text"
+class="form-control"
+value="{{i.end_date}}"
+readonly>
+
+</div>
+
+
+<div class="mb-3">
+
+<label>New End Date</label>
+
+<input type="date"
+       name="new_end_date"
+       class="form-control"
+       min="{{ today|date:'Y-m-d' }}"
+       required>
+</div>
+
+
+<div class="mb-3">
+
+<label>Reason</label>
+
+<textarea name="reason"
+class="form-control"
+rows="3"
+required>
+</textarea>
+
+</div>
+
+</div>
+
+
+<div class="modal-footer">
+
+<button class="btn btn-secondary"
+data-bs-dismiss="modal">
+Cancel
+</button>
+
+<button class="btn btn-primary">
+Request Extension
+</button>
+
+</div>
+
+</form>
+
+</div>
+</div>
+</div>
+
+
+{% endfor %}
+<!-- Add Campaign Modal -->
+    <div class="modal fade" id="addCampaignModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+        <form method="POST" enctype="multipart/form-data" action="{% url 'manage_campaigns' %}">
+            {% csrf_token %}
+
+            <div class="modal-header">
+                <h5 class="modal-title">Create New Campaign</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                <label>Campaign Title</label>
+                <input type="text" name="title" class="form-control" required>
+                </div>
+                <input type="hidden" name="action" value="create">
+                <div class="col-md-6 mb-3">
+                <label>Category</label>
+                    <select name="category" class="form-control" required>
+                        {% for c in categories %}
+                            <option value="{{c.id}}">{{c.name}}</option>
+                        {% endfor %}
+                    </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label>Target Amount (₹)</label>
+                <input type="number" step="0.01" name="target_amount" class="form-control" required>
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <label>Description</label>
+                <textarea name="description" class="form-control" rows="3" required></textarea>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label>Start Date</label>
+                <input type="date" name="start_date" class="form-control" required>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label>End Date</label>
+                <input type="date" name="end_date" class="form-control" required>
+            </div>
+
+                <div class="col-md-6 mb-3">
+                <label>Status</label>
+                <select name="status" class="form-control">
+                    <option value="active">Active</option>
+                    <option value="completed">Completed</option>
+                    <option value="closed">Closed</option>
+                </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                <label>Upload Documents</label>
+                <input type="file" name="documents" class="form-control" multiple>
+                <small class="text-muted">Upload proofs, images, etc</small>
+                </div>
+
+            </div>
+
+            </div>
+
+            <div class="modal-footer">
+            <button type="submit" class="btn btn-success">Create Campaign</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            </div>
+
+        </form>
+            {% if messages %}
+            <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                {% for message in messages %}
+                Swal.fire({
+                title: "{{ message.tags|title }}",
+                text: "{{ message }}",
+                icon: "{{ message.tags }}"
+                });
+                {% endfor %}
+            });
+            </script>
+            {% endif %}
+        </div>
+    </div>
+    </div>
+</div>
+
+{% endblock %}

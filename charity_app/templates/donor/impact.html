@@ -1,0 +1,205 @@
+{% extends "layouts/donor_layout.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- ================= HERO ================= -->
+<section class="hero-banner text-center text-white">
+  <div class="overlay"></div>
+  <div class="container py-5">
+    <h1 class="fw-bold text-white">Impact & Transparency</h1>
+    <p class="lead mb-0">
+      See how your donations create real-world impact and remain fully traceable
+    </p>
+  </div>
+</section>
+
+<div class="container py-5">
+
+  <!-- ================= IMPACT STATS ================= -->
+<div class="row g-4 mb-5">
+
+  <!-- Total Campaigns Supported -->
+  <div class="col-md-3">
+    <div class="card summary-card shadow-sm text-center">
+      <div class="card-body">
+        <i class="bi bi-people-fill fs-2 text-success"></i>
+        <h6 class="mt-3 text-muted">Campaigns Supported</h6>
+        <h3 class="fw-bold">{{ total_campaigns }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- Total Donated -->
+  <div class="col-md-3">
+    <div class="card summary-card shadow-sm text-center">
+      <div class="card-body">
+        <i class="bi bi-currency-rupee fs-2 text-primary"></i>
+        <h6 class="mt-3 text-muted">Total Donated</h6>
+        <h3 class="fw-bold">₹ {{ total_donated }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Count -->
+  <div class="col-md-3">
+    <div class="card summary-card shadow-sm text-center">
+      <div class="card-body">
+        <i class="bi bi-grid-fill fs-2 text-warning"></i>
+        <h6 class="mt-3 text-muted">Categories Impacted</h6>
+        <h3 class="fw-bold">{{ category_impact|length }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blockchain Verification -->
+  <div class="col-md-3">
+    <div class="card summary-card shadow-sm text-center">
+      <div class="card-body">
+        <i class="bi bi-shield-check fs-2 text-info"></i>
+        <h6 class="mt-3 text-muted">Verified Donations</h6>
+        <h3 class="fw-bold">
+          {% if blocks.count %}100%{% else %}0%{% endif %}
+        </h3>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+ <!-- ================= IMPACT STORIES ================= -->
+<div class="card shadow-sm mb-5">
+  <div class="card-body">
+    <h5 class="fw-bold mb-3">Your Impact by Category</h5>
+
+    <div class="row">
+      {% for category in category_impact %}
+      <div class="col-md-4">
+        <div class="border rounded p-3 h-100">
+          <h6 class="fw-bold">
+            {{ category.campaign__category__name }}
+          </h6>
+          <p class="small text-muted">
+            You contributed ₹ {{ category.total }} to this category.
+          </p>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-muted">No donations yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+  <!-- ================= FUND UTILIZATION ================= -->
+ <!-- ================= FUND UTILIZATION ================= -->
+<div class="card shadow-sm mb-5">
+  <div class="card-body">
+    <h5 class="fw-bold mb-3">Fund Utilization Transparency</h5>
+
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Campaign</th>
+          <th>Amount Used</th>
+          <th>Purpose</th>
+          <th>Proof</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        {% for u in utilizations %}
+        <tr>
+          <td>{{ u.campaign.title }}</td>
+          <td>₹ {{ u.amount_used }}</td>
+          <td>{{ u.purpose }}</td>
+          <td>
+            {% if u.proof_document %}
+              <a href="{% static u.proof_document %}" 
+                 class="btn btn-sm btn-outline-primary"
+                 target="_blank">
+                 View Proof
+              </a>
+            {% else %}
+              <span class="text-muted">Not Available</span>
+            {% endif %}
+          </td>
+           <td>
+            
+              <a href='{% url "viewfundutilization_images" u.id %}'
+                 class="btn btn-sm btn-outline-primary"
+                 >
+               <span class="oi oi-file"></span>
+               view images
+              </a>
+            
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" class="text-center text-danger">
+            No utilization records available
+          </td>
+        </tr>
+        {% endfor %}
+
+      </tbody>
+    </table>
+  </div>
+</div>
+
+  <!-- ================= BLOCKCHAIN LEDGER ================= -->
+  <div class="card shadow-sm mb-5">
+    <div class="card-body">
+      <h5 class="fw-bold mb-3">Blockchain Verification</h5>
+
+      <table class="table table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>Donation ID</th>
+            <th>Transaction Hash</th>
+            <th>Status</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody>
+{% for block in blocks %}
+<tr>
+  <td>#{{ block.donation.id }}</td>
+
+  <td class="text-truncate" style="max-width:200px;">
+    {{ block.transaction_hash|slice:":15" }}...
+  </td>
+
+  <td>
+    <span class="badge bg-success">Verified</span>
+  </td>
+
+  <td>{{ block.block_timestamp|date:"d M Y h:i A" }}</td>
+</tr>
+{% empty %}
+<tr>
+  <td colspan="4" class="text-center text-danger">
+    No blockchain records yet
+  </td>
+</tr>
+{% endfor %}
+</tbody>
+
+      </table>
+    </div>
+  </div>
+
+  <!-- ================= TRUST MESSAGE ================= -->
+  <div class="alert alert-info shadow-sm">
+    <i class="bi bi-info-circle me-2"></i>
+    All donations are permanently recorded on blockchain to ensure trust,
+    transparency, and accountability.
+  </div>
+
+</div>
+
+<!-- ================= STYLES ================= -->
+
+
+{% endblock content %}

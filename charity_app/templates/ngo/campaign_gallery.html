@@ -1,0 +1,82 @@
+{% extends "layouts/ngo_layout.html" %}
+{% block content %}
+{% load static %}
+<div class="container-xxl py-4">
+
+  <h4 class="fw-bold mb-4">Campaign Gallery</h4>
+
+  <div class="card mb-4">
+    <div class="card-body">
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="row">
+
+          <div class="col-md-4 mb-3">
+            <label>Select Campaign</label>
+            <select name="campaign" class="form-control" required>
+              {% for c in campaigns %}
+                <option value="{{ c.id }}">{{ c.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label>Upload Images</label>
+            <input type="file" name="images" multiple class="form-control" required>
+            
+          </div>
+
+          <div class="col-md-2 d-flex align-items-end">
+            <button class="btn btn-primary w-100">Upload</button>
+          </div>
+
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- Filter Buttons -->
+<div class="mb-3">
+  <button class="btn btn-sm btn-outline-primary me-2" onclick="filterGallery('all')">All</button>
+  {% for c in campaigns %}
+    <button class="btn btn-sm btn-outline-secondary me-2" onclick="filterGallery('campaign{{ c.id }}')">
+      {{ c.title }}
+    </button>
+  {% endfor %}
+</div>
+
+<!-- Gallery Grid -->
+<div class="row" id="galleryGrid">
+  {% for img in gallery %}
+    <div class="col-md-3 mb-3 gallery-item campaign{{ img.campaign.id }}">
+      <div class="card shadow-sm h-100">
+        <a href="{% static img.image %}">
+        <img src="{% static img.image %}" class="img-fluid rounded-top" style="height:200px; object-fit:cover;">
+        </a>
+        <div class="card-body p-2 text-center">
+          <small class="text-muted">{{ img.campaign.title }}</small>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+</div>
+<script>
+function filterGallery(category) {
+  const items = document.querySelectorAll('.gallery-item');
+
+  items.forEach(item => {
+    if (category === 'all' || item.classList.contains(category)) {
+      item.style.display = 'block';
+    } else {
+      item.style.display = 'none';
+    }
+  });
+}
+</script>
+{% endblock %}

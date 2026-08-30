@@ -1,0 +1,172 @@
+{% extends 'layouts/admin_layout.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-xxl container-p-y">
+
+  <!-- ================= HEADER ================= -->
+  <div class="mb-4">
+    <h4 class="fw-bold text-primary">Admin Dashboard</h4>
+    <p class="text-muted mb-0">Overview of system performance & activities</p>
+  </div>
+
+  <!-- ================= KPI CARDS ================= -->
+  <div class="row g-4 mb-4">
+
+    <div class="col-md-3">
+      <div class="card shadow-sm">
+        <div class="card-body text-center">
+          <h6 class="text-muted">Total Users</h6>
+          <h3 class="fw-bold text-primary">{{ users }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card shadow-sm">
+        <div class="card-body text-center">
+          <h6 class="text-muted">Total Donations</h6>
+          <h3 class="fw-bold text-success">₹ {{ total_donations }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card shadow-sm">
+        <div class="card-body text-center">
+          <h6 class="text-muted">Active Campaigns</h6>
+          <h3 class="fw-bold text-warning">{{ campaigns }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card shadow-sm">
+        <div class="card-body text-center">
+          <h6 class="text-muted">Pending Complaints</h6>
+          <h3 class="fw-bold text-danger">{{ complaint }}</h3>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= MAIN SECTION ================= -->
+   <div class="col-md-12">
+      <div class="card shadow-sm h-100">
+        <div class="card-header">
+          <h5 class="mb-0">Recent Donations</h5>
+        </div>
+        <div class="card-body">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Donor</th>
+                <th>Campaign</th>
+                <th>Amount</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for donation in recent_donations %}
+              <tr>
+                <td>
+                  {% if donation.donor.anonymous_allowed	 %}
+                    Anonymous
+                  {% else %}
+                    {{ donation.donor.first_name }} {{ donation.donor.last_name }}
+                  {% endif %}
+                </td>
+                <td>{{ donation.campaign.title }}</td>
+                <td>₹ {{ donation.amount }}</td>
+                <td>{{ donation.donation_date|date:"M d, Y" }}</td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="text-center">No donations yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+
+          </table>
+        </div>
+      </div>
+    </div>
+
+  <!-- ================= CHART SECTION ================= -->
+<div class="row mt-4">
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-header">
+        <h5 class="mb-0">Monthly Donation Analytics</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="donationChart" height="100"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  const ctx = document.getElementById('donationChart').getContext('2d');
+
+  const donationChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: {{ months|safe }},
+      datasets: [{
+        label: 'Monthly Donations (₹)',
+        data: {{ totals|safe }},
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      }
+    }
+  });
+</script>
+
+
+</div>
+
+<!-- ===== Chart.js Script ===== -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('donationChart').getContext('2d');
+const donationChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ donation_months|safe }}, // ["Jan","Feb", ...]
+        datasets: [{
+            label: 'Donations Received (₹)',
+            data: {{ donation_amounts|safe }}, // [5000, 7000,...]
+            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.3
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: true }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+
+{% endblock %}

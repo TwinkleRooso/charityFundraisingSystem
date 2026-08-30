@@ -1,0 +1,196 @@
+{% extends 'layouts/admin_layout.html' %}
+{% block content %}
+{% load static %}
+
+<style>
+.proof-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.proof-image {
+    height: 250px;
+    object-fit: contain;
+    width: 100%;
+    border: 1px solid #ddd;
+    padding: 5px;
+    background: #f8f9fa;
+}
+.ngo-avatar {
+    width: 80px;
+    height: 80px;
+    background: #e9f2ff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin: auto;
+}
+
+.label-title {
+    font-size: 13px;
+    color: #6c757d;
+    font-weight: 600;
+}
+</style>
+
+<div class="container py-4">
+    <h4 class="fw-bold mb-4">NGO Verification Details</h4>
+
+    <div class="card shadow-sm p-4 searchable-item"
+     data-title="
+     {{ pan|lower }}
+     {{ ngo.registration_no|lower }}
+     {{ ngo.contact_person|lower }}
+     {{ ngo.user.email|lower }}
+     {{ ngo.user.phone|lower }}">
+
+        <!-- NGO Profile Section -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+
+        <div class="row align-items-center">
+
+            <!-- NGO Icon -->
+            <div class="col-md-2 text-center">
+                <div class="ngo-avatar">
+                    🏢
+                </div>
+            </div>
+
+            <!-- NGO Details -->
+            <div class="col-md-10">
+               
+                    <h4 class="fw-bold mb-3 text-primary">
+                        {{ ngo.trust_name }}
+                    </h4>
+                    <hr>
+
+                    <div class="row">
+
+
+                        <div class="col-md-6 mb-2">
+                            <span class="label-title">Registration No</span>
+                            <div>{{ ngo.registration_no }}</div>
+                        </div>
+
+                        <div class="col-md-6 mb-2">
+                            <span class="label-title">Contact Person</span>
+                            <div>{{ ngo.managing_trustee_name }}</div>
+                        </div>
+
+                        <div class="col-md-6 mb-2">
+                            <span class="label-title">Email</span>
+                            <div>{{ ngo.user.email }}</div>
+                        </div>
+
+                        <div class="col-md-6 mb-2">
+                            <span class="label-title">Phone</span>
+                            <div>{{ ngo.user.phone }}</div>
+                        </div>
+
+                    </div>
+                
+                
+
+            </div>
+            
+        </div>
+        <a href="{% url "ngo_detailedview" ngo.id %}" class="btn btn-outline-primary w-100">view more</a>
+
+    </div>
+</div>
+
+        <hr>
+        <h5 class="mb-3">Uploaded Proof Documents</h5>
+
+        <div class="row g-4">
+
+            {% if ngo.trust_deed %}
+            <div class="col-md-4 doc-item" data-title="registration certificate">
+                <div class="border p-3 proof-card">
+                    <h6 class="text-center mb-3">Registered Trust Deed Certificate</h6>
+                    <a href="/static/{{ ngo.trust_deed }}" target="_blank">
+                        <img src="/static/{{ ngo.trust_deed }}"
+                         class="proof-image">
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if ngo.pan_card %}
+            <div class="col-md-4 doc-item" data-title="pan card">
+                <div class="border p-3 proof-card">
+                    <h6 class="text-center mb-3">PAN Card</h6>
+                    <a href="/static/{{ ngo.pan_card }}" target="_blank">
+                    <img src="/static/{{ ngo.pan_card }}"
+                         class="proof-image">
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if ngo.certificate_12a %}
+            <div class="col-md-4 doc-item" data-title="12a certificate">
+                <div class="border p-3 proof-card">
+                    <h6 class="text-center mb-3">12A Certificate</h6>
+                    <a href="/static/{{ ngo.certificate_12a }}" target="_blank">
+                    <img src="/static/{{ ngo.certificate_12a }}"
+                         class="proof-image">
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+           
+
+            {% if ngo.cancelled_check %}
+            <div class="col-md-4 doc-item" data-title="cancelled_check">
+                <div class="border p-3 proof-card">
+                    <h6 class="text-center mb-3">cancelled check</h6>
+                    <img src="/static/{{ ngo.cancelled_check }}"
+                         class="proof-image">
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <hr>
+
+        {% if not ngo.is_verified %}
+        <form method="POST" action="{% url 'verify_ngo' ngo.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success">
+                Verify All Documents
+            </button>
+        </form>
+        {% else %}
+        <div class="alert alert-success">
+            NGO Documents Verified Successfully ✅
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+<script>
+document.getElementById("globalSearch").addEventListener("keyup", function () {
+
+    let value = this.value.toLowerCase();
+    let docs = document.querySelectorAll(".doc-item");
+
+    docs.forEach(doc => {
+        let title = doc.dataset.title;
+
+        if (title.includes(value)) {
+            doc.style.display = "block";
+        } else {
+            doc.style.display = "none";
+        }
+    });
+
+});
+</script>
+{% endblock %}

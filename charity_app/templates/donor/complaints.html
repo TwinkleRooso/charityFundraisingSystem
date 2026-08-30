@@ -1,0 +1,207 @@
+{% extends "layouts/donor_layout.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- ================= HERO ================= -->
+<section class="hero-banner text-center text-white">
+  <div class="container py-5">
+    <h1 class="fw-bold text-white">Complaints & Support</h1>
+    <p class="lead mb-0">
+      Raise concerns, track complaints, and get timely support
+    </p>
+  </div>
+</section>
+
+<div class="container py-5">
+
+  <!-- ================= QUICK STATUS ================= -->
+  <div class="row g-4 mb-5">
+    <div class="col-md-4">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <i class="bi bi-chat-left-text-fill fs-2 text-primary"></i>
+          <h6 class="text-muted mt-2">Total Complaints</h6>
+          <h3 class="fw-bold">{{total}}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <i class="bi bi-hourglass-split fs-2 text-warning"></i>
+          <h6 class="text-muted mt-2">Open</h6>
+          <h3 class="fw-bold">{{opened}}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <i class="bi bi-check-circle-fill fs-2 text-success"></i>
+          <h6 class="text-muted mt-2">Resolved</h6>
+          <h3 class="fw-bold">{{resolved}}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RAISE COMPLAINT ================= -->
+  <div class="card shadow-sm mb-5">
+    <div class="card-header fw-bold">
+      Raise a Complaint
+    </div>
+
+    <div class="card-body">
+     <form method="post">
+        {% csrf_token %}
+
+        <div class="row g-3">
+
+          <div class="col-md-6">
+            <label class="form-label">Complaint Category</label>
+            <select class="form-select" name="category" id="category_select" required>
+              <option value="">Select Category</option>
+              {% for i in cat %}
+                <option value="{{ i.id }}">{{ i.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Related Campaign</label>
+            <select class="form-select" name="campaign" id="campaign_select" required>
+              <option value="">-- Select Campaign --</option>
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Complaint Description</label>
+            <textarea class="form-control"
+                      name="description"
+                      rows="4"
+                      placeholder="Describe your issue clearly..."
+                      required></textarea>
+          </div>
+
+          <div class="col-12">
+            <button type="submit" class="btn btn-danger">
+              Submit Complaint
+            </button>
+          </div>
+
+        </div>
+        </form>
+        {% if messages %}
+        <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            {% for message in messages %}
+            Swal.fire({
+              title: "{{ message.tags|title }}",
+              text: "{{ message }}",
+              icon: "{{ message.tags }}"
+            });
+            {% endfor %}
+        });
+        </script>
+        {% endif %}
+    </div>
+  </div>
+
+  <!-- ================= COMPLAINT HISTORY (COMMENTS STYLE) ================= -->
+  <div class="card shadow-sm mb-5">
+    <div class="card-header fw-bold">
+      Complaint History
+    </div>
+
+    <div class="card-body">
+
+      {% for c in complaints_list %}
+      <div class="mb-4 p-3 border rounded-3 shadow-sm">
+        <!-- Complaint Header -->
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="d-flex align-items-center">
+            <img src="{% static c.campaign.category.icon %}" alt="User Avatar" width="40" height="40" class="rounded-circle me-2">
+            <h5 class="mb-0 fw-bold">{{ c.complaint_type }}</h5>
+          </div>
+          <span class="badge 
+            {% if c.status == 'open' %} bg-warning text-dark
+            {% elif c.status == 'in_progress' %} bg-info text-dark
+            {% else %} bg-success {% endif %}">
+            {{ c.status|capfirst }}
+          </span>
+        </div>
+
+        <!-- Complaint Description -->
+        <p class="mb-1 text-secondary"><strong>Raised On:</strong> {{ c.created_at|date:"d M Y" }}</p>
+        <p class="mb-2">{{ c.description }}</p>
+
+        <!-- Admin Reply -->
+        {% if c.admin_reply %}
+        <div class="mb-2 ps-3 border-start border-primary">
+          <p class="mb-0"><strong>Admin Reply:</strong></p>
+          <p class="mb-0">{{ c.admin_reply }}</p>
+        </div>
+        {% endif %}
+
+        <!-- NGO Reply -->
+        {% if c.ngo_reply %}
+        <div class="ps-3 border-start border-success mt-2">
+          <p class="mb-0"><strong>NGO Reply:</strong></p>
+          <p class="mb-0">{{ c.ngo_reply }}</p>
+        </div>
+        {% elif c.is_assigned_to_ngo %}
+        <div class="ps-3 border-start border-warning mt-2">
+          <p class="mb-0 text-warning"><strong>NGO Reply Pending...</strong></p>
+        </div>
+        {% endif %}
+      </div>
+      {% empty %}
+      <div class="text-center text-muted py-4">
+        No complaints submitted yet.
+      </div>
+      {% endfor %}
+
+    </div>
+  </div>
+
+  <!-- ================= SUPPORT INFO ================= -->
+  <div class="alert alert-info shadow-sm">
+    <i class="bi bi-info-circle me-2"></i>
+    Complaints are reviewed by the admin team and the concerned NGO.
+    Resolution updates will be notified through your dashboard.
+  </div>
+
+</div>
+
+<script>
+
+document.getElementById("category_select").addEventListener("change", function(){
+
+    var category_id = this.value;
+
+    fetch("/get-campaigns/" + category_id + "/")
+
+    .then(response => response.json())
+
+    .then(data => {
+
+        var campaign_dropdown = document.getElementById("campaign_select");
+
+        campaign_dropdown.innerHTML = '<option value="">-- Select Campaign --</option>';
+
+        data.forEach(function(campaign){
+
+            campaign_dropdown.innerHTML +=
+                `<option value="${campaign.id}">${campaign.title}</option>`;
+
+        });
+
+    });
+
+});
+
+</script>
+{% endblock content %}

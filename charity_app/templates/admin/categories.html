@@ -1,0 +1,69 @@
+{% extends 'layouts/admin_layout.html' %}
+{% block content %}
+
+<div class="container-xxl">
+
+    <h4 class="fw-bold mb-4">Campaign Categories</h4>
+
+    <form method="POST" action="{% url 'campaign_categories' %}" class="mb-4" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-2 align-items-center">
+        
+        <!-- Category Name -->
+        <div class="col-auto flex-grow-1">
+            <input type="text" name="name" class="form-control" placeholder="Category name" required>
+        </div>
+        
+        <!-- Icon Input -->
+        <div class="col-auto">
+            <input type="file" name="icon" class="form-control" accept="image/*">
+        </div>
+        
+        <!-- Submit Button -->
+        <div class="col-auto">
+            <button class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add
+            </button>
+        </div>
+        
+        </div>
+    </form>
+
+
+  <table class="table table-bordered bg-white">
+    <tr>
+      <th>#</th>
+      <th>Category</th>
+      <th>Status</th>
+      <th>Action</th>
+    </tr>
+    {% for c in categories %}
+    <tr class="searchable-item" data-title="{{ c.name|lower }}">
+      <td>{{ forloop.counter }}</td>
+      <td>{{ c.name }}</td>
+      <td>
+        {% if c.is_active %}
+          <span class="badge text-primary">Active</span>
+        {% else %}
+          <span class="badge text-danger">Disabled</span>
+        {% endif %}
+      </td>
+      <td>
+        <a href="{% url 'campaign_categories' %}?toggle={{ c.id }}"
+        class="btn btn-sm {% if c.is_active %}btn-success{% else %}btn-secondary{% endif %}"
+        onclick="return confirm('Change category status?')">
+
+        {% if c.is_active %}
+            Deactivate
+        {% else %}
+            Activate
+        {% endif %}
+        </a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+
+</div>
+
+{% endblock %}

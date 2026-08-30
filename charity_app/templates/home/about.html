@@ -1,0 +1,431 @@
+{% extends "layouts/main_layout.html" %}
+{% block content %}
+{% load static %}
+
+{% include "styles/header_animation.html" %}
+    <style>
+.category-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.category-scroll {
+  display: flex;
+  overflow-x: auto;
+  gap: 10px;
+  padding: 10px 40px;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  flex: 1;
+}
+
+.category-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-pill {
+  white-space: nowrap;
+  padding: 8px 18px;
+  border-radius: 50px;
+  border: 1px solid #ddd;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.filter-pill.active {
+  color: #fff;
+}
+
+.scroll-btn {
+  position: absolute;
+  background: white;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-shadow: 0 5px 20px rgba(0,0,0,.2);
+  z-index: 5;
+  cursor: pointer;
+}
+
+.scroll-left {
+  left: 0;
+}
+
+.scroll-right {
+  right: 0;
+}
+</style>
+<style>
+  
+  .gallery-item img{
+    transition:0.4s;
+}
+.gallery-item img:hover{
+    transform:scale(1.07);
+    box-shadow:0 15px 40px rgba(0,0,0,.3);
+}
+
+  .ftco-intro .block-18.color-1 {
+      background: rgb(0, 0, 30);
+      color:white;
+     }
+    .ftco-intro .block-18.color-2 {
+      background: rgb(18, 18, 56);
+      color:white;}
+    .ftco-intro .block-18.color-3 {
+      background: rgb(36, 36, 65);
+      color:white;}
+      .staff {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.staff .d-flex {
+    flex: 1;   /* take all available space */
+}
+
+.staff button {
+    margin-top: auto; /* push button to bottom */
+}
+.video-hero {
+    position: relative;
+    width: 100%;
+    height: 75vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Video full background */
+.video-hero video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    transform: translate(-50%, -50%);
+    object-fit: cover;
+    z-index: 1;
+}
+
+/* Dark overlay for readability */
+.video-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 2;
+}
+
+/* Center text */
+.video-content {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    color: white;
+    max-width: 700px;
+    padding: 20px;
+}
+
+.video-content h2 {
+    font-size: 3rem;
+    font-weight: 700;
+    text-shadow: 0 5px 20px rgba(0,0,0,0.8);
+}
+
+.video-content p {
+    font-size: 1.2rem;
+    margin-top: 15px;
+    opacity: 0.9;
+}
+html {
+  scroll-behavior: smooth;
+}
+
+
+</style>
+<section class="ftco-section bg-dark animated-bg" style="padding: 10em 0 8em 0;">
+  <div class="shape" style="width: 300px; height: 300px; top: -100px; left: -50px;"></div>
+  <div class="shape" style="width: 200px; height: 200px; bottom: 50px; right: 10%; animation-delay: 2s;"></div>
+
+  <div class="container" style="position: relative; z-index: 1;">
+    <div class="row align-items-center">
+      <div class="col-md-7 ftco-animate">
+        <span class="subheading" style="color: #2f89fc; font-weight: 700; display: block; letter-spacing: 2px;">Who We Are & What We Stand For</span>
+        <h1 class="text-white mb-4" style="font-size: 4rem; font-weight: 900; line-height: 1.1;">Together We Create <br>Lasting Change</h1>
+        <p class="text-white-50 mb-5" style="font-size: 1.25rem;">Supporting lives with compassion, accountability, and care.</p>
+        <div class="d-flex">
+            <a href="{% url 'login' %}" class="btn btn-primary p-4 px-5 mr-2" style="border-radius: 0; transition: 0.3s; box-shadow: 0 4px 15px rgba(47, 137, 252, 0.3);">Join the Mission</a>
+            <a href="#fund" class="btn btn-outline-white p-4 px-5" style="border-radius: 0; transition: 0.3s;">Live Fund Usage Tracker</a>
+        </div>
+      </div>
+      
+      <div class="col-md-5 d-none d-md-block ftco-animate">
+        <div class="img-wrap shadow-lg" style="border: 10px solid rgba(255,255,255,0.05); transform: rotate(3deg); overflow: hidden; background: #000;">
+            <img src="{% static 'home/images/image_4.jpg' %}" class="img-fluid animated-img" alt="Volunteer" style="opacity: 0.9;">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+    <section class="ftco-section">
+      <div class="container">
+        <div class="row d-flex">
+          <div class="col-md-6 d-flex ftco-animate">
+            <div class="img img-about align-self-stretch" style="background-image: url({% static "home/images/pexels-shotbyrain-5072316.png" %}); width: 100%;"></div>
+          </div>
+          <div class="col-md-6 pl-md-5 ftco-animate">
+            <h2 class="mb-4">Dedicated to Humanity</h2>
+            <p>Our foundation was built on the belief that everyone deserves a chance at a better life. We don't just provide aid; we provide hope. By working directly with communities, we identify the root causes of poverty and inequality to create lasting, sustainable change.</p>
+            <p>From providing clean water to ensuring children have the education they deserve, our mission is driven by the kindness of people like you. Together, we are building a world where compassion knows no borders.</p>
+            
+            <ul class="mt-4 list-unstyled">
+              <li class="mb-2"><span class="icon-check text-primary mr-2"></span> Direct support to those in need</li>
+              <li class="mb-2"><span class="icon-check text-primary mr-2"></span> Fully transparent donation tracking</li>
+              <li class="mb-2"><span class="icon-check text-primary mr-2"></span> Community-led development projects</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ftco-section bg-dark animated-bg">
+      <div class="container">
+        <div class="row justify-content-center mb-5 pb-3">
+          <div class="col-md-7 text-center heading-section ftco-animate">
+            <span class="subheading text-white">Our Commitment</span>
+            <h2 class="mb-4 text-white">Why Donors Trust Our Mission</h2>
+            <p>We hold ourselves to the highest standards of accountability, ensuring that every contribution creates a measurable, lasting impact on the lives we serve.</p>
+          </div>
+        </div>
+        
+        <div class="row">
+          <div class="col-md-4 ftco-animate">
+            <div class="media block-6 d-block text-center p-4 shadow-sm bg-white rounded">
+              <div class="icon d-flex justify-content-center align-items-center mb-4">
+                <span class="flaticon-reward" style="color: #2f89fc;"></span>
+              </div>
+              <div class="media-body">
+                <h3 class="heading h5 mb-3">Total Transparency</h3>
+                <p>Over 90% of every dollar donated goes directly to field programs. We provide audited financial statements and real-time project updates.</p>
+                <p><a href="#" class="btn-link">View Financial Reports</a></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 ftco-animate">
+            <div class="media block-6 d-block text-center p-4 shadow-sm bg-white rounded">
+              <div class="icon d-flex justify-content-center align-items-center mb-4">
+                <span class="flaticon-heart" style="color: #e64b3b;"></span>
+              </div>
+              <div class="media-body">
+                <h3 class="heading h5 mb-3">Human Dignity</h3>
+                <p>We lead with empathy. Our programs are designed to treat every beneficiary with the respect, privacy, and unconditional care they deserve.</p>
+                <p><a href="#" class="btn-link">Our Ethical Code</a></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 ftco-animate">
+            <div class="media block-6 d-block text-center p-4 shadow-sm bg-white rounded">
+              <div class="icon d-flex justify-content-center align-items-center mb-4">
+                <span class="flaticon-ecology" style="color: #28a745;"></span>
+              </div>
+              <div class="media-body">
+                <h3 class="heading h5 mb-3">Long-term Impact</h3>
+                <p>We avoid "band-aid" solutions. We invest in education and infrastructure that empowers communities to become self-sufficient.</p>
+                <p><a href="#" class="btn-link">See Our Strategy</a></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ftco-section bg-white">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-6 ftco-animate">
+            <h2 class="mb-4">Where Your Money Goes</h2>
+            <p>We are committed to the highest level of financial accountability. For every $1 donated, 85 cents goes directly to our programs on the ground.</p>
+            <div class="progress-wrap mt-4">
+              <div class="progress-item mb-3">
+                <span class="d-block mb-1">Direct Program Aid <span class="float-right">85%</span></span>
+                <div class="progress" style="height: 10px;">
+                  <div class="progress-bar bg-primary" style="width: 85%"></div>
+                </div>
+              </div>
+              <div class="progress-item mb-3">
+                <span class="d-block mb-1">Fundraising <span class="float-right">10%</span></span>
+                <div class="progress" style="height: 10px;">
+                  <div class="progress-bar bg-info" style="width: 10%"></div>
+                </div>
+              </div>
+              <div class="progress-item">
+                <span class="d-block mb-1">Administration <span class="float-right">5%</span></span>
+                <div class="progress" style="height: 10px;">
+                  <div class="progress-bar bg-secondary" style="width: 5%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6 ftco-animate text-center">
+            <div class="p-5">
+              <img src="{% static 'home/images/blockchain.png' %}" alt="Charity Image" class="img-fluid">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="ftco-section bg-dark animated-bg">
+      <div class="container text-center">
+        <div class="row justify-content-center">
+          <div class="col-md-8 ftco-animate">
+            <h2 class="text-white">Be the Change You Wish to See</h2>
+            <p class="lead">Your support provides food, education, and medical care to those who need it most.</p>
+            <p>
+              <a href="{% url 'login' %}" class="btn btn-primary p-3 px-5">Make a Donation</a>
+              <a href="{% url 'login' %}" class="btn btn-outline-primary p-3 px-5">Join as a Organization</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+<section class="video-hero">
+  <video autoplay muted loop playsinline>
+    <source src="{% static 'home/video/donation.mp4' %}" type="video/mp4">
+  </video>
+
+  <div class="video-overlay"></div>
+
+  <div class="video-content">
+    <h2 class="text-white">Our Mission in Action</h2>
+    <p>Together, we create real impact for real people.</p>
+    <a href="{% url 'login' %}" class="btn btn-primary mt-3">Donate Now</a>
+  </div>
+</section>
+<section class="ftco-section bg-white" id="fund">
+  <div class="container">
+
+    <div class="row justify-content-center mb-4">
+      <div class="col-md-8 text-center">
+        <h2>Live Fund Usage Tracker</h2>
+        <p class="text-muted">
+          Real-time view of how donations are being used across our campaigns
+        </p>
+      </div>
+    </div>
+
+    <div class="row">
+      {% for c in category_data %}
+      <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-4 text-center">
+          <h5>{{ c.category__name|default:"Other" }}</h5>
+
+          <!-- Animated number -->
+          <h4 class="text-success">
+            ₹<span class="counter" data-target="{{ c.total|floatformat:0 }}">0</span>
+          </h4>
+
+          <small class="text-muted">Utilized</small>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-center">No active campaign data available</p>
+      {% endfor %}
+    </div>
+
+    <div class="row mt-5">
+      <div class="col-md-12">
+        <h5>Total Donation Utilization</h5>
+
+        <div class="progress" style="height: 12px;">
+          <div class="progress-bar bg-success"
+               id="fundProgress"
+               data-percentage="{{ percentage_used }}"
+               style="width: 0%">
+            0%
+          </div>
+        </div>
+
+        <small class="text-muted">
+          ₹<span class="counter" data-target="{{ total_collected|floatformat:0 }}">0</span>
+          used out of
+          ₹<span class="counter" data-target="{{ total_target|floatformat:0 }}">0</span>
+          raised
+        </small>
+      </div>
+    </div>
+
+  </div>
+</section>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  let animated = false; // run only once
+
+  const fundSection = document.getElementById("fund");
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !animated) {
+        animated = true;
+        startFundAnimation();
+      }
+    });
+  }, { threshold: 0.4 }); // 40% of section visible
+
+  observer.observe(fundSection);
+
+  function startFundAnimation() {
+
+    /* NUMBER COUNTER */
+    const counters = document.querySelectorAll("#fund .counter");
+
+    counters.forEach(counter => {
+      const target = +counter.getAttribute("data-target");
+      let count = 0;
+      const speed = target / 60;
+
+      function updateCounter() {
+        count += speed;
+        if (count < target) {
+          counter.innerText = Math.ceil(count).toLocaleString();
+          requestAnimationFrame(updateCounter);
+        } else {
+          counter.innerText = target.toLocaleString();
+        }
+      }
+      updateCounter();
+    });
+
+    /* PROGRESS BAR */
+    const progressBar = document.getElementById("fundProgress");
+    const percentage = parseInt(progressBar.getAttribute("data-percentage"));
+    let width = 0;
+
+    const progressInterval = setInterval(() => {
+      if (width >= percentage) {
+        clearInterval(progressInterval);
+      } else {
+        width++;
+        progressBar.style.width = width + "%";
+        progressBar.innerText = width + "%";
+      }
+    }, 15);
+  }
+
+});
+</script>
+
+
+{% endblock content %}

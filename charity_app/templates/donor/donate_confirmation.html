@@ -1,0 +1,5 @@
+<form method="post" action="{% url 'payment' campaign.id %}">
+{% csrf_token %}
+<input type="number" name="amount" required class="form-control">
+<button class="btn btn-success mt-3">Proceed to Pay</button>
+</form>

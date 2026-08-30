@@ -1,0 +1,168 @@
+{% extends "layouts/donor_layout.html" %}
+{% load static %}
+
+{% block content %}
+
+<section class="hero-banner text-center">
+  <div class="container">
+    <h1 class="fw-bold text-white">Welcome Back {{ donor.first_name }} {{ donor.last_name }}👋</h1>
+  </div>
+</section>
+
+<div class="container my-5">
+
+<!-- ================= STAT CARDS ================= -->
+<div class="row g-4 mb-4">
+
+  <div class="col-md-3">
+    <div class="card shadow-sm text-center">
+      <div class="card-body">
+        <h6>Total Donated</h6>
+        <h4>₹ {{ total_donated }}</h4>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm text-center">
+      <div class="card-body">
+        <h6>Donations Made</h6>
+        <h4>{{ donation_count }}</h4>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm text-center">
+      <div class="card-body">
+        <h6>Campaigns Supported</h6>
+        <h4>{{ total_campaigns }}</h4>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm text-center">
+      <div class="card-body">
+        <h6>Blockchain Verified</h6>
+        <h4>{% if verified_blocks %}active{% endif %}</h4>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ================= ACTIVE CAMPAIGNS ================= -->
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h5 class="fw-bold mb-3">Active Campaigns You Support</h5>
+
+    {% for campaign in active_campaigns %}
+      <div class="mb-3">
+        <h6>{{ campaign.title }}</h6>
+        <div class="progress">
+          <div class="progress-bar bg-success"
+               style="width: {{ campaign.progress }}%">
+            {{ campaign.progress|floatformat:1 }}%
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p>No active campaigns yet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+
+<!-- ================= RECENT DONATIONS ================= -->
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h5 class="fw-bold mb-3">Recent Donations</h5>
+
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Campaign</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for donation in recent_donations %}
+        <tr>
+          <td>{{ donation.campaign.title }}</td>
+          <td>₹ {{ donation.amount }}</td>
+          <td>
+            <span class="badge bg-success">
+              {{ donation.payment_status|title }}
+            </span>
+          </td>
+          <td>{{ donation.donation_date|date:"d M Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4">No donations yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+  </div>
+</div>
+
+
+<!-- ================= COMPLAINTS ================= -->
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h5 class="fw-bold">Latest Complaint</h5>
+
+    {% for c in complaints %}
+      <p>Status:
+        <span class="badge bg-warning text-dark">
+          {{ c.status }}
+        </span>
+      </p>
+      <p>{{ c.description }}</p>
+    {% empty %}
+      <p>No complaints submitted.</p>
+    {% endfor %}
+  </div>
+</div>
+
+
+<!-- ================= PROFILE SETTINGS ================= -->
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h5 class="fw-bold">Profile & Preferences</h5>
+
+    <p><strong>Anonymous Donations:</strong>
+      {% if donor.anonymous_allowed %} Enabled {% else %} Disabled {% endif %}
+    </p>
+
+
+    {% comment %} <a href="{% url 'preferences' %}" class="btn btn-outline-primary btn-sm">
+      Update Preferences
+    </a> {% endcomment %}
+  </div>
+</div>
+
+
+<!-- ================= NOTIFICATIONS ================= -->
+{% comment %} <div class="card shadow-sm">
+  <div class="card-body">
+    <h5 class="fw-bold">Notifications</h5>
+
+    {% for n in notifications %}
+      <div class="alert alert-info">
+        {{ n.message }}
+      </div>
+    {% empty %}
+      <p>No notifications available.</p>
+    {% endfor %}
+  </div>
+</div> {% endcomment %}
+
+</div>
+{% endblock %}

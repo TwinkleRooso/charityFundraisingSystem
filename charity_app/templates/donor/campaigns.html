@@ -1,0 +1,294 @@
+{% extends "layouts/donor_layout.html" %}
+{% block content %}
+{% load static %}
+
+{% include "styles/header_animation.html" %}
+<style>
+.desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;   /* show only 2 lines */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+</style>
+
+<section class="hero-banner text-center">
+  <div class="container">
+    <h1 class="fw-bold text-white">Donor Dashboard</h1>
+  </div>
+</section>
+
+<section class="ftco-section">
+  <div class="container">
+    
+    <div class="row">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-semibold mb-0">Campaign Management</h4>
+
+    <div style="min-width:250px;">
+        <select id="categoryFilter" class="form-select shadow-sm">
+            <option value="all">All Categories</option>
+
+            {% for cat in categories %}
+            <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+      {% for i in Campaigns_list %}
+      <div class="col-md-4 campaign-card" data-category="{{ i.category.id }}">
+        <div class="cause-entry position-relative">
+
+          <a href="#" class="img"
+             style="background-image: url({% static i.documents.first.file %});"></a>
+
+          <div class="text p-3">
+            <h5>{{ i.title }}</h5>
+
+            <p><strong>Organized by:</strong> {{ i.ngo.trust_name }}</p>
+
+            <p class="desc">{{ i.description }}</p>
+
+
+            <div class="d-flex justify-content-between small">
+              <span>₹ {{ i.collected_amount|default:"0" }}</span>
+              <span>Goal ₹ {{ i.target_amount }}</span>
+            </div>
+          </div>
+
+          <!-- DONATE BUTTON -->
+          <a class="btn w-100"
+             style="background:#566a7f;color:white"
+             onclick="confirmDonation('{{ i.id }}', {{ i.target_amount|default:0 }}, {{ i.collected_amount|default:0 }})">
+             Donate Now
+          </a>
+          <div class="d-flex gap-2 mt-2">
+
+    
+            <a 
+            href="https://wa.me/?text={{ 'Support this campaign:'|urlencode }}%20{{ i.title|urlencode }}%20{{ request.scheme }}://{{ request.get_host }}/campaign/{{ i.id }}/"
+            target="_blank"
+            class="btn btn-success btn-sm w-50">
+            WhatsApp
+            </a>
+
+            <!-- Facebook -->
+            <a 
+                href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}"
+                target="_blank"
+                class="btn btn-primary btn-sm w-50">
+                Share Facebook
+            </a>
+
+        </div>
+
+        </div>
+      </div>
+      {% endfor %}
+
+    </div>
+  </div>
+</section>
+
+<!-- ✅ HIDDEN FORM -->
+<form id="paymentForm" method="POST">
+    {% csrf_token %}
+    <input type="hidden" name="donation_amount" id="formAmount">
+    <input type="hidden" name="payment_method" id="formMethod">
+    <input type="hidden" name="upi_id" id="formUpi">
+    <input type="hidden" name="card_number" id="formCardNumber">
+    <input type="hidden" name="expiry" id="formExpiry">
+    <input type="hidden" name="cvv" id="formCvv">
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+function submitPaymentForm(campaignId) {
+    const form = document.getElementById('paymentForm');
+    form.action = `/payment/${campaignId}/`; 
+    form.submit();
+}
+
+function confirmDonation(campaignId, target, collected) {
+
+    let balance = Math.max(target - collected, 0);
+
+    // STEP 1: AMOUNT
+    Swal.fire({
+        title: 'Enter Donation Amount ❤️',
+        html: `
+            <h4>Remaining: ₹ ${balance}</h4>
+            <input type="number" id="amount" class="swal2-input" placeholder="Min ₹100">
+        `,
+        confirmButtonText: 'Next',
+        showCancelButton: true,
+
+        preConfirm: () => {
+            let amt = document.getElementById('amount').value;
+            if (!amt || amt < 100) {
+                Swal.showValidationMessage('Minimum ₹100');
+                return false;
+            }
+            if (amt > balance) {
+                Swal.showValidationMessage('Amount exceeds remaining target');
+                return false;
+            }
+            return amt;
+        }
+
+    }).then((res) => {
+
+        if (!res.isConfirmed) return;
+        let amount = res.value;
+
+        // STEP 2: METHOD
+        Swal.fire({
+            title: 'Select Payment Method',
+            html: `
+                <button id="upiBtn" class="swal2-confirm swal2-styled" style="background:#28a745;margin:5px;">UPI</button>
+                <button id="cardBtn" class="swal2-confirm swal2-styled" style="background:#007bff;margin:5px;">Card</button>
+            `,
+            showConfirmButton: false,
+            showCancelButton: true,
+
+            didOpen: () => {
+
+                // ================= UPI VALIDATION =================
+                document.getElementById('upiBtn').onclick = () => {
+                    Swal.fire({
+                        title: 'Enter UPI ID',
+                        input: 'text',
+                        inputPlaceholder: 'name@bank',
+                        confirmButtonText: 'Pay ₹' + amount,
+
+                        preConfirm: (upi) => {
+                            const upiRegex = /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/;
+
+                            if (!upiRegex.test(upi)) {
+                                Swal.showValidationMessage('Enter valid UPI ID (example@okaxis)');
+                                return false;
+                            }
+                            return upi;
+                        }
+
+                    }).then((u) => {
+                        if (u.isConfirmed) {
+                            document.getElementById('formAmount').value = amount;
+                            document.getElementById('formMethod').value = 'upi';
+                            document.getElementById('formUpi').value = u.value;
+                            submitPaymentForm(campaignId);
+                        }
+                    });
+                };
+
+                // ================= CARD FLOW =================
+                document.getElementById('cardBtn').onclick = () => {
+                    openCardPayment(amount, campaignId);
+                };
+            }
+        });
+
+    });
+}
+
+
+// ================= CARD MODAL =================
+function openCardPayment(amount, campaignId) {
+
+    Swal.fire({
+        title: 'Card Payment 💳',
+        html: `
+            <input id="cardNumber" class="swal2-input" placeholder="Card Number (16 digits)">
+            <input id="expiry" class="swal2-input" placeholder="MM/YY">
+            <input id="cvv" type="password" class="swal2-input" placeholder="CVV">
+        `,
+        confirmButtonText: 'Pay ₹' + amount,
+        showCancelButton: true,
+
+        preConfirm: () => {
+            let num = document.getElementById('cardNumber').value.replace(/\s/g, '');
+            let exp = document.getElementById('expiry').value.trim();
+            let cvv = document.getElementById('cvv').value;
+
+            // CARD NUMBER: 16 digits only
+            if (!/^\d{16}$/.test(num)) {
+                Swal.showValidationMessage('Card must be 16 digits');
+                return false;
+            }
+
+            // EXPIRY FORMAT
+            if (!/^\d{2}\/\d{2}$/.test(exp)) {
+                Swal.showValidationMessage('Format should be MM/YY');
+                return false;
+            }
+
+            let [month, year] = exp.split('/').map(Number);
+
+            if (month < 1 || month > 12) {
+                Swal.showValidationMessage('Invalid month');
+                return false;
+            }
+
+            let fullYear = 2000 + year;
+
+            let today = new Date();
+            let currentMonth = today.getMonth() + 1;
+            let currentYear = today.getFullYear();
+
+            if (fullYear < currentYear || 
+               (fullYear === currentYear && month < currentMonth)) {
+                Swal.showValidationMessage('Card expired ❌');
+                return false;
+            }
+
+            // CVV: 3 digits
+            if (!/^\d{3}$/.test(cvv)) {
+                Swal.showValidationMessage('CVV must be 3 digits');
+                return false;
+            }
+
+            return { num, exp, cvv };
+        }
+
+    }).then((res) => {
+
+        if (res.isConfirmed) {
+            document.getElementById('formAmount').value = amount;
+            document.getElementById('formMethod').value = 'card';
+            document.getElementById('formCardNumber').value = res.value.num;
+            document.getElementById('formExpiry').value = res.value.exp;
+            document.getElementById('formCvv').value = res.value.cvv;
+
+            submitPaymentForm(campaignId);
+        }
+    });
+}
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const filter = document.getElementById("categoryFilter");
+    const cards = document.querySelectorAll(".campaign-card");
+
+    filter.addEventListener("change", function () {
+
+        const selected = this.value;
+
+        cards.forEach(card => {
+            const category = card.getAttribute("data-category");
+
+            if (selected === "all" || category === selected) {
+                card.style.display = "";   // ✅ RESET (keeps Bootstrap layout)
+            } else {
+                card.style.display = "none";
+            }
+        });
+
+    });
+});
+</script>
+
+{% endblock %}

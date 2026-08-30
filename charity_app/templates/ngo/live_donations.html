@@ -1,0 +1,126 @@
+{% extends "layouts/ngo_layout.html" %}
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <h4 class="fw-bold mb-4">🔴 Live Donations</h4>
+
+    <!-- SUMMARY -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card p-3 shadow-sm text-center">
+                <h4 class="text-success">₹ {{ total_today }}</h4>
+                <small>Donations Today</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card p-3 shadow-sm text-center">
+                <h4>{{ total_count }}</h4>
+                <small>Total Donations</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card p-3 shadow-sm text-center">
+                <h4>{{ pending_count }}</h4>
+                <small>Pending Verifications</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIVE TABLE -->
+    <div class="card shadow-sm">
+        <div class="card-header fw-bold">Live Donation Feed</div>
+        <div class="card-body p-0">
+
+            <table class="table table-striped mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Donor</th>
+                        <th>Campaign</th>
+                        <th>Amount</th>
+                        <th>Payment</th>
+                        <th>Blockchain</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    {% for d in donations %}
+                    <tr class="searchable-donation"
+    data-search="
+        {% if d.is_anonymous %}
+            anonymous
+        {% else %}
+            {{ d.donor.user.username }}
+        {% endif %}
+        {{ d.campaign.title }}
+        {{ d.amount }}
+        {{ d.payment_status }}
+        {{ d.donation_date }}
+">
+                        <td>
+                            {% if d.is_anonymous %}
+                                Anonymous
+                            {% else %}
+                                {{ d.donor.user.username }}
+                            {% endif %}
+                        </td>
+                        <td>{{ d.campaign.title }}</td>
+                        <td class="text-success fw-bold">₹ {{ d.amount }}</td>
+                        <td>
+                            {% if d.payment_status == "success" %}
+                                <span class="badge bg-success">Paid</span>
+                            {% elif d.payment_status == "pending" %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% else %}
+                                <span class="badge bg-danger">Failed</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if d.blockchainledger %}
+                                <span class="badge bg-primary">Verified</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Waiting</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ d.donation_date|date:"d M Y H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No donations yet
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</div>
+<script>
+document.getElementById("globalSearch").addEventListener("keyup", function () {
+
+    let value = this.value.toLowerCase();
+
+    let items = document.querySelectorAll(
+        ".searchable-item, .searchable-donation, .searchable-donor"
+    );
+
+    items.forEach(item => {
+        let text = item.dataset.search.toLowerCase();
+
+        if (text.includes(value)) {
+            item.style.display = "";
+        } else {
+            item.style.display = "none";
+        }
+    });
+
+});
+</script>
+{% endblock %}

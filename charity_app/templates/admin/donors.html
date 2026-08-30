@@ -1,0 +1,66 @@
+{% extends 'layouts/admin_layout.html' %}
+{% load static %}
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'home/css/donors_admin.css' %}">
+
+<div class="container-fluid py-4">
+    <h4 class="fw-bold mb-4">Our Donors</h4>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 justify-content-evenly">
+
+        {% for i in donors %}
+        <div class="flip-card searchable-item"
+     data-title="{{ i.first_name|lower }} {{ i.last_name|lower }} {{ i.user.email|lower }} {{ i.user.phone|lower }} {{ i.donorprofile.address|lower }}">
+
+            <div class="flip-inner">
+
+                <!-- FRONT SIDE -->
+                <div class="profile-card front">
+
+                    <div class="left">
+                        <div class="avatar1">
+                            <img src="https://i.ibb.co/J2tyTzV/profile.jpg">
+                        </div>
+
+                        <h3>{{ i.first_name }} {{ i.last_name }}</h3>
+                        <p>
+                            {{ i.user.email }} <br>
+                            {{ i.user.phone }}<br>
+                        </p>
+                    </div>
+
+                    <div class="right">
+                        <p class="text-white">Activities</p>
+
+                        <div class="stat">
+                            <h4 class="text-white">{{ i.donation_count }}</h4>
+                            <span class="text-white">donation_count</span>
+                        </div>
+
+                        <div class="stat pb-4">
+                            <h4 class="text-white">{{ i.total_campaigns  }}</h4>
+                            <span class="text-white">Campaigns</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- BACK SIDE -->
+                <div class="profile-card back">
+                    <i class="menu-icon tf-icons bx bx-home"></i>
+                    <h5>Donor Address</h5>
+                    <p class="address p-3" style="color:#566a7f;border:1px solid #566a7f;">
+                        {{ i.address }}
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+
+{% endblock %}

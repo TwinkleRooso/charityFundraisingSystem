@@ -1,0 +1,122 @@
+{% extends "layouts/donor_layout.html" %}
+{% load static %}
+
+{% block content %}
+
+<section class="hero-banner text-center text-white">
+  <div class="container py-5">
+    <h1 class="fw-bold text-white">Donor Preferences</h1>
+    <p class="lead mb-0">
+      Customize how you donate, track, and receive updates
+    </p>
+  </div>
+</section>
+
+<div class="container py-5">
+
+<form method="POST">
+{% csrf_token %}
+
+<div class="row g-4">
+
+<!-- ================= ANONYMOUS ================= -->
+<div class="col-md-6">
+  <div class="card shadow-sm h-100">
+    <div class="card-body">
+      <div class="d-flex align-items-center mb-3">
+        <i class="bi bi-eye-slash-fill fs-3 text-primary me-3"></i>
+        <h5 class="fw-bold mb-0">Anonymous Donation</h5>
+      </div>
+
+      <div class="form-check form-switch ml-3">
+        <input class="form-check-input" type="checkbox" name="anonymous"
+        {% if donor.anonymous_allowed %}checked{% endif %}>
+        <label class="form-check-label fw-semibold">
+          Donate anonymously by default
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= WALLET ================= -->
+<div class="col-md-6">
+  <div class="card shadow-sm h-100">
+    <div class="card-body">
+      <div class="d-flex align-items-center mb-3">
+        <i class="bi bi-wallet2 fs-3 text-success me-3"></i>
+        <h5 class="fw-bold mb-0">Wallet Settings</h5>
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+<!-- ================= VISIBILITY ================= -->
+<div class="col-md-6">
+  <div class="card shadow-sm h-100">
+    <div class="card-body">
+      <div class="d-flex align-items-center mb-3">
+        <i class="bi bi-globe fs-3 text-info me-3"></i>
+        <h5 class="fw-bold mb-0">Donation Visibility</h5>
+      </div>
+
+      <select class="form-select" name="visibility">
+        <option value="public" {% if donor.donation_visibility == "public" %}selected{% endif %}>
+          Public (Name & Amount)
+        </option>
+        <option value="anonymous" {% if donor.donation_visibility == "anonymous" %}selected{% endif %}>
+          Anonymous (Amount Only)
+        </option>
+        <option value="private" {% if donor.donation_visibility == "private" %}selected{% endif %}>
+          Private (Hidden)
+        </option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- ================= NOTIFICATIONS ================= -->
+<div class="col-md-6">
+  <div class="card shadow-sm h-100">
+    <div class="card-body">
+      <div class="d-flex align-items-center mb-3">
+        <i class="bi bi-bell-fill fs-3 text-warning me-3"></i>
+        <h5 class="fw-bold mb-0">Notifications</h5>
+      </div>
+
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="notify_campaign"
+        {% if donor.notify_campaign %}checked{% endif %}>
+        Campaign updates & fund usage
+      </div>
+
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="notify_complaints"
+        {% if donor.notify_complaints %}checked{% endif %}>
+        Complaint replies from Admin & NGO
+      </div>
+
+      <div class="form-check">
+        <input class="form-check-input" checked disabled>
+        Donation receipts (Mandatory)
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="text-center mt-4">
+  <button type="submit" class="btn btn-danger px-5">
+    Save Preferences
+  </button>
+</div>
+
+</form>
+
+</div>
+
+{% endblock %}

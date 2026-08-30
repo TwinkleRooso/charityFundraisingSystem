@@ -1,0 +1,205 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+    <title>Shareit-Charity Services</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href="{% static 'home/images/charity.png' %}" />
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'home/css/open-iconic-bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'home/css/animate.css' %}">
+    
+    <link rel="stylesheet" href="{% static 'home/css/owl.carousel.min.css' %}">
+    <link rel="stylesheet" href="{% static 'home/css/owl.theme.default.min.css' %}">
+    <link rel="stylesheet" href="{% static 'home/css/magnific-popup.css' %}">
+
+    <link rel="stylesheet" href="{% static 'home/css/aos.css' %}">
+
+    <link rel="stylesheet" href="{% static 'home/css/ionicons.min.css' %}">
+
+    <link rel="stylesheet" href="{% static 'home/css/bootstrap-datepicker.css' %}">
+    <link rel="stylesheet" href="{% static 'home/css/jquery.timepicker.css' %}">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="{% static 'home/css/flaticon.css' %}">
+    <link rel="stylesheet" href="{% static 'home/css/icomoon.css' %}">
+    <link rel="stylesheet" href="{% static 'home/css/style.css' %}">
+   <style>
+    .hero-banner {
+      background: linear-gradient(rgba(0,0,0,.6), rgba(0,0,0,.6)),
+                  url("{% static 'home/images/bg_2.jpg' %}") center/cover no-repeat;
+      height: 300px;
+      display: flex;
+      align-items: center;
+      color: #fff;
+    }
+  </style>
+</head>
+
+<body class="bg-light">
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar navbar-expand-lg navbar-dark ftco_navbar bg-dark ftco-navbar-light" id="ftco-navbar">
+  <div class="container">
+    
+    <a class="navbar-brand" href="{% url 'donor_dashboard' %}">ShareIT</a>
+
+    <button class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#ftco-nav" aria-controls="ftco-nav"
+            aria-expanded="false" aria-label="Toggle navigation">
+      <span class="oi oi-menu"></span> Menu
+    </button>
+
+    <div class="collapse navbar-collapse" id="ftco-nav">
+      <ul class="navbar-nav ml-auto">
+
+        <!-- HOME -->
+        <li class="nav-item">
+          <a href="{% url 'donor_dashboard' %}" class="nav-link">Home</a>
+        </li>
+
+        <!-- CAMPAIGNS -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="campaignDropdown"
+             role="button" data-toggle="dropdown" aria-haspopup="true"
+             aria-expanded="false">
+            Campaigns
+          </a>
+          <div class="dropdown-menu">
+            <a class="dropdown-item" href="{% url 'campaigns' %}">All Campaigns</a>
+            <a class="dropdown-item" href="{% url 'urgent_causes' %}">Urgent Causes</a>
+          </div>
+        </li>
+
+        <!-- TRANSPARENCY -->
+        <li class="nav-item ">
+          <a class="nav-link " href="{% url 'donations' %}" 
+             role="button" >
+           My Donations
+          </a>
+          
+        </li>
+
+        <!-- CONTACT -->
+        <li class="nav-item">
+          <a href="{% url 'impact' %}" class="nav-link">Impact & Transparency</a>
+        </li>
+
+        <li class="nav-item">
+          <a href="{% url 'complaints' %}" class="nav-link">Complaints</a>
+        </li>
+
+          <!-- SETTINGS -->
+          <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="campaignDropdown"
+             role="button" data-toggle="dropdown" aria-haspopup="true"
+             aria-expanded="false">
+            Settings
+          </a>
+          <div class="dropdown-menu">
+            <a class="dropdown-item" href="{% url 'profile' %}">My Profile</a>
+            <a class="dropdown-item" href="{% url 'password_reset' %}">Change Password</a>
+            
+          </div>
+        </li>
+        <!-- NOTIFICATIONS -->
+        <li class="nav-item dropdown">
+          <a class="nav-link position-relative" href="#" data-bs-toggle="dropdown">
+            <i class="bi bi-bell"></i>
+
+            {% if unread_notifications_count > 0 %}
+            <span class="badge bg-danger position-absolute top-0 start-100 translate-middle">
+                {{ unread_notifications_count }}
+            </span>
+            {% endif %}
+          </a>
+
+          <ul class="dropdown-menu dropdown-menu-end" style="width:300px;">
+              {% if notifications %}
+                  {% for n in notifications %}
+                  <li class="px-3 py-2 border-bottom notification-item"
+                      data-id="{{ n.id }}"
+                      style="cursor:pointer;">
+                      
+                      <strong>{{ n.title }}</strong>
+                      <p class="mb-0 small">{{ n.message }}</p>
+                      <small class="text-muted">{{ n.created_at|timesince }} ago</small>
+                  </li>
+                  {% endfor %}
+              {% else %}
+                  <li class="text-center py-3 text-muted">No New Notifications</li>
+              {% endif %}
+          </ul>
+        </li>
+          <li class="nav-item">
+              <a href="{% url 'logout_url' %}" class="nav-link">
+                <i class="bi bi-box-arrow-right"></i>
+              </a>
+          </li>
+          
+      </ul>
+    </div>
+  </div>
+</nav>
+<!-- ================= HERO BANNER ================= -->
+{% block content %}
+{% endblock %}
+</div>
+  <script src="{% static 'home/js/jquery.min.js' %}"></script>
+  <script src="{% static 'home/js/jquery-migrate-3.0.1.min.js' %}"></script>
+  <script src="{% static 'home/js/popper.min.js' %}"></script>
+  <script src="{% static 'home/js/bootstrap.min.js' %}"></script>
+  <script src="{% static 'home/js/jquery.easing.1.3.js' %}"></script>
+  <script src="{% static 'home/js/jquery.waypoints.min.js' %}"></script>
+  <script src="{% static 'home/js/jquery.stellar.min.js' %}"></script>
+  <script src="{% static 'home/js/owl.carousel.min.js' %}"></script>
+  <script src="{% static 'home/js/jquery.magnific-popup.min.js' %}"></script>
+  <script src="{% static 'home/js/aos.js' %}"></script>
+  <script src="{% static 'home/js/jquery.animateNumber.min.js' %}"></script>
+  <script src="{% static 'home/js/bootstrap-datepicker.js' %}"></script>
+  <script src="{% static 'home/js/jquery.timepicker.min.js' %}"></script>
+  <script src="{% static 'home/js/scrollax.min.js' %}"></script>
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script>
+  <script src="{% static 'home/js/google-map.js' %}"></script>
+  <script src="{% static 'home/js/main.js' %}"></script>
+    <script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.querySelectorAll(".notification-item").forEach(function(item){
+    item.addEventListener("click", function(){
+        const id = this.getAttribute("data-id");
+
+        fetch(`/notification/read/${id}/`)
+        .then(response => response.json())
+        .then(data => {
+            if(data.status === "success"){
+                this.remove();  // remove from UI
+                this.style.display = "none";  // refresh to update count
+            }
+        });
+    });
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    {% for message in messages %}
+        Swal.fire({
+            title: 'Success',
+            text: '{{ message }}',
+            icon: '{{ message.tags }}',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    {% endfor %}
+});
+</script>
+</body>
+</html>

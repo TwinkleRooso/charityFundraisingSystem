@@ -1,0 +1,100 @@
+{% extends "layouts/main_layout.html" %}
+{% block content %}
+{% load static %}
+{% include "styles/header_animation.html" %}
+<section class="ftco-section bg-dark animated-bg" style="padding: 10em 0 8em 0;">
+  <div class="shape" style="width: 300px; height: 300px; top: -100px; left: -50px;"></div>
+  <div class="shape" style="width: 200px; height: 200px; bottom: 50px; right: 10%; animation-delay: 2s;"></div>
+
+  <div class="container" style="position: relative; z-index: 1;">
+    <div class="row align-items-center">
+      <div class="col-md-7 ftco-animate">
+        <span class="subheading" style="color: #2f89fc; font-weight: 700; display: block; letter-spacing: 2px;">Who We Are & What We Stand For</span>
+        <h1 class="text-white mb-4" style="font-size: 4rem; font-weight: 900; line-height: 1.1;">Together We Create <br>Lasting Change</h1>
+        <p class="text-white-50 mb-5" style="font-size: 1.25rem;">Supporting lives with compassion, accountability, and care.</p>
+        <div class="d-flex">
+            <a href="#apply" class="btn btn-primary p-4 px-5 mr-2" style="border-radius: 0; transition: 0.3s; box-shadow: 0 4px 15px rgba(47, 137, 252, 0.3);">Join the Mission</a>
+            <a href="#" class="btn btn-outline-white p-4 px-5" style="border-radius: 0; transition: 0.3s;">Our Impact</a>
+        </div>
+      </div>
+      
+      <div class="col-md-5 d-none d-md-block ftco-animate">
+        <div class="img-wrap shadow-lg" style="border: 10px solid rgba(255,255,255,0.05); transform: rotate(3deg); overflow: hidden; background: #000;">
+            <img src="{% static 'home/images/image_5.jpg' %}" class="img-fluid animated-img" alt="Volunteer" style="opacity: 0.9;">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="container my-4">
+
+    <h4 class="fw-bold mb-4 text-danger">
+        🚨 Urgent Causes Requiring Immediate Attention
+    </h4>
+        {% for campaign in campaigns %}
+        {% if campaign.is_urgent == 1 %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="row g-0">
+                <div class="col-md-4">
+                    {% with campaign.documents.all|first as doc %}
+                        {% if doc and ".pdf" not in doc.file|lower %}
+                            <img src="{% static doc.file %}"
+                                class="img-fluid h-100 w-100 rounded-start"
+                                style="object-fit:cover; min-height: 250px;">
+                        {% else %}
+                            <img src="{% static 'admin/img/campaigns/placeholder.jpg' %}"
+                                class="img-fluid h-100 w-100 rounded-start"
+                                style="object-fit:cover; min-height: 250px;">
+                        {% endif %}
+                    {% endwith %}
+                </div>
+
+                <div class="col-md-8">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <span class="badge bg-danger text-white mb-2">Urgent</span>
+                                <h5 class="fw-semibold mt-2">{{ campaign.title }}</h5>
+                                <small class="text-muted">
+                                    Organized by: <b>{{ campaign.ngo.trust_name }}</b>
+                                </small>
+                            </div>
+                            <small class="text-muted">
+                                Ends: {{ campaign.end_date|date:"M d, Y" }}
+                            </small>
+                        </div>
+
+                        <p class="text-muted mt-3">
+                            {{ campaign.description|truncatewords:30 }}
+                        </p>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small fw-semibold">
+                                <span>₹ {{ campaign.collected_amount }} Raised</span>
+                                <span>Goal ₹ {{ campaign.target_amount }}</span>
+                            </div>
+                            <div class="progress mt-1" style="height:8px;">
+                                <div class="progress-bar bg-danger" 
+                                     style="width: {{ campaign.progress_percent }}%">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{% url 'login' %}" class="btn btn-danger btn-sm">Donate Now</a>
+                            
+                            {% comment %} {% for doc in campaign.documents.all %}
+                                <span class="badge bg-light text-dark border">📄 {{ doc.document_type }}</span>
+                            {% endfor %} {% endcomment %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info">No urgent campaigns found at the moment.</div>
+        {% endif %}
+        {% endfor %}
+
+</div>
+{% endblock %}

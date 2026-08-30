@@ -1,0 +1,163 @@
+{% extends 'layouts/admin_layout.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container-fluid my-3">
+  <div class="row">
+
+    <!-- LEFT : Complaint List -->
+    <div class="col-md-5 border-end" style="height:80vh; overflow-y:auto;">
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold">Complaints</h5>
+
+        <form method="GET">
+          <select name="category"
+                  onchange="this.form.submit()"
+                  class="form-select form-select-sm w-auto">
+
+              <option value="">All</option>
+
+              {% for i in cat %}
+              <option value="{{ i.name }}"
+                {% if request.GET.category == i.name %}selected{% endif %}>
+                {{ i.name }}
+              </option>
+              {% endfor %}
+
+          </select>
+        </form>
+      </div>
+
+      {% for c in complaints_list %}
+      <div class="p-3 mb-2 rounded complaint-item {% if forloop.first %}active{% endif %}"
+           data-id="{{ c.id }}"
+           data-user="{{ c.first_name }} {{ c.last_name }}"
+           data-campaign="{{ c.campaign.title }}"
+           data-status="{{ c.status }}"
+           data-desc="{{ c.description }}"
+           data-date="{{ c.created_at|date:'d M Y' }}"
+           data-type="{{ c.complaint_type }}"
+           data-ngo="{{ c.campaign.ngo.id }}">
+
+        <div class="d-flex justify-content-between">
+          <strong>{{ c.user.donorprofile.first_name }} {{ c.user.donorprofile.last_name }}</strong>
+          <span class="badge bg-danger">{{ c.status }}</span>
+        </div>
+
+        <p class="mb-1 text-truncate">{{ c.description }}</p>
+
+        <small class="text-muted">
+          {{ c.created_at|date:"d M Y" }} • {{ c.complaint_type }}
+        </small>
+      </div>
+      {% endfor %}
+
+    </div>
+
+    <!-- RIGHT : Complaint Details -->
+    <div class="col-md-7">
+      <div class="p-4 bg-white shadow-sm rounded" style="min-height:80vh;">
+
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h5 class="fw-semibold" id="c_title">Select a Complaint</h5>
+            <small class="text-muted" id="c_meta"></small>
+          </div>
+          <span class="badge bg-danger" id="c_status">Open</span>
+        </div>
+
+        <p class="text-muted" id="c_desc">
+          Click any complaint to view full details.
+        </p>
+
+        <hr>
+
+        <!-- ADMIN ACTION FORM -->
+        <form method="POST" action="{% url 'complaints' %}">
+          {% csrf_token %}
+
+          <input type="hidden" name="complaint_id" id="complaint_id">
+          <input type="hidden" name="ngo_id" id="ngo_id">
+
+          <h6 class="fw-semibold">Admin Response</h6>
+
+          <textarea class="form-control mb-3"
+                    name="admin_reply"
+                    id="admin_reply"
+                    rows="4"
+                    placeholder="Type your response here..." required></textarea>
+
+          <label class="form-check mb-3">
+            <input type="checkbox" name="assign_to_ngo" class="form-check-input">
+            Forward this complaint to NGO
+          </label>
+
+          <div class=" justify-content-end gap-2" id="action_buttons" style="display:none;">
+
+  <!-- Send reply -->
+  <button type="submit"
+          name="status"
+          value="in_progress"
+          class="btn btn-success">
+    Send Reply
+  </button>
+
+  <!-- Mark resolved -->
+  <button type="submit"
+          name="status"
+          value="resolved"
+          class="btn btn-primary">
+    Mark Resolved
+  </button>
+
+</div>
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+.complaint-item {
+    background:#f8f9fa;
+    cursor:pointer;
+    transition:0.2s;
+}
+.complaint-item:hover {
+    background:#e9ecef;
+}
+.complaint-item.active {
+    background:#e7f1ff;
+    border-left:4px solid #0d6efd;
+}
+</style>
+
+<script>
+const items = document.querySelectorAll(".complaint-item");
+
+items.forEach(item => {
+  item.addEventListener("click", function(){
+
+    items.forEach(i => i.classList.remove("active"));
+    this.classList.add("active");
+
+    document.getElementById("c_title").innerText = this.dataset.type;
+
+    document.getElementById("c_meta").innerText =
+      `From ${this.dataset.user} • ${this.dataset.campaign} • ${this.dataset.date}`;
+
+    document.getElementById("c_desc").innerText = this.dataset.desc;
+    document.getElementById("c_status").innerText = this.dataset.status;
+
+    document.getElementById("complaint_id").value = this.dataset.id;
+    document.getElementById("ngo_id").value = this.dataset.ngo;
+
+    document.getElementById("action_buttons").style.display = "flex";
+  });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,293 @@
+{% extends 'layouts/ngo_layout.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold">📊 Campaign Analytics</h4>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-3 text-center">
+                <h5 class="text-primary">₹ {{ total_raised }}</h5>
+                <small class="text-muted">Total Raised</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-3 text-center">
+                <h5 class="text-success">₹ {{ total_used|default:"0" }}</h5>
+                <small class="text-muted">Amount Used</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-3 text-center">
+                <h5 class="text-warning">₹ {{ balance|default:"0" }}</h5>
+                <small class="text-muted">Balance</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-3 text-center">
+                <h5>{{ donors_count }}</h5>
+                <small class="text-muted">Total Donors</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CAMPAIGN WISE ANALYTICS -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white fw-bold">
+            🎯 Campaign Progress
+        </div>
+        
+        <div class="card-body p-0">
+
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Campaign</th>
+                        <th>Target</th>
+                        <th>Raised</th>
+                        <th>Used</th>
+                        <th>Balance</th>
+                        <th>Progress</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    {% for c in campaigns %}
+                    <tr class="searchable-item"
+    data-title="
+        {{ c.title|lower }}
+        {{ c.target }}
+        {{ c.raised }}
+        {{ c.balance }}
+    ">
+                        <td>{{ c.title }}</td>
+                        <td>₹ {{ c.target }}</td>
+                        <td>₹ {{ c.raised }}</td>
+                        <td>₹ {{ c.used }}</td>
+                        <td>₹ {{ c.balance }}</td>
+                        <td style="width:200px">
+                            {% widthratio c.raised c.target 100 as percent %}
+                            <div class="progress" style="height:6px">
+                                <div class="progress-bar bg-success" style="width:{{ percent }}%"></div>
+                            </div>
+                            <small class="text-muted">{{ percent }}%</small>
+                        </td>
+                        <td>
+                            <a href="{% url 'fund_utilization_add' c.id %}"
+                               class="btn btn-sm btn-warning use-fund-btn"
+                               data-balance="{{ c.balance }}">
+                                Use Funds
+                            </a>
+                             
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted p-3">
+                            No campaigns found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+     <div class="modal fade" id="addCampaignModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+        <form method="POST" enctype="multipart/form-data" action="{% url 'addutilization_images' %}">
+            {% csrf_token %}
+
+            <div class="modal-header">
+                <h5 class="modal-title">Add More Proof</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+            <div class="row">
+                <input type="hidden" name="fund_id" id="campaign_id">
+
+                <div class="col-md-6 mb-3">
+                <label>Upload images</label>
+                <input type="file" name="images" class="form-control" multiple>
+                <small class="text-muted">Upload images</small>
+                </div>
+
+            </div>
+
+            </div>
+
+            <div class="modal-footer">
+            <button type="submit" class="btn btn-success">submit</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            </div>
+
+        </form>
+            {% if messages %}
+            <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                {% for message in messages %}
+                Swal.fire({
+                title: "{{ message.tags|title }}",
+                text: "{{ message }}",
+                icon: "{{ message.tags }}"
+                });
+                {% endfor %}
+            });
+            </script>
+            {% endif %}
+        </div>
+    </div>
+    </div>
+
+    <!-- BLOCKCHAIN LEDGER -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white fw-bold">
+            🔗 Donation Ledger
+        </div>
+        <div class="card-body p-0">
+
+            <table class="table table-bordered align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Sl no</th>
+                        <th>Donor</th>
+                        <th>Campaign</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    {% for t in ledger %}
+                    <tr class="searchable-item"
+    data-title="
+        {{ t.donation.donor|lower }}
+        {{ t.donation.campaign.title|lower }}
+        {{ t.donation.amount }}
+    ">
+                        <td><small>{{forloop.counter}}</small></td>
+                        <td>{{ t.donation.donor }}</td>
+                        <td>{{ t.donation.campaign.title }}</td>
+                        <td class="text-success">
+                            +₹{{ t.donation.amount }}
+                        </td>
+                        <td>{{ t.block_timestamp }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted p-3">
+                            No transactions found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <!-- FUND UTILIZATION -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white fw-bold">
+            🏥 Fund Utilization
+        </div>
+        <div class="card-body p-0">
+
+            <table class="table table-striped mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Sl no</th>
+                         <th>Date</th>
+                        <th>Campaign</th>
+                        <th>Amount Used</th>
+                        <th>Purpose</th>
+                        <th>proof</th>
+                       
+                    </tr>
+                </thead>
+                <tbody>
+
+                    {% for u in utilization %}
+                    <tr class="searchable-item"
+    data-title="
+        {{ u.campaign.title|lower }}
+        {{ u.purpose|lower }}
+        {{ u.amount_used }}
+    ">
+                        <td>{{ forloop.counter }}</td>
+                        <td> {{ u.updated_at }}</td>
+                        <td>{{ u.campaign.title }}</td>
+                        <td>₹ {{ u.amount_used }}</td>
+                        <td> {{ u.purpose }}</td>
+                        <td> <a href="#"
+                                data-bs-toggle="modal"
+                                data-bs-target="#addCampaignModal"
+                                data-id="{{ u.id }}"
+                                class="add-image-btn">
+                                ➕
+                             </a></td>
+                        
+                        
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center text-muted p-3">
+                            No utilization records found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.querySelectorAll(".use-fund-btn").forEach(btn => {
+    btn.addEventListener("click", function(e) {
+        let balance = parseFloat(this.dataset.balance);
+
+        if (balance <= 0) {
+            e.preventDefault();
+            Swal.fire({
+                icon: "warning",
+                title: "Insufficient Balance",
+                text: "This campaign has no available funds to use.",
+                confirmButtonColor: "#f39c12"
+            });
+        }
+    });
+});
+</script>
+<script>
+document.querySelectorAll('.add-image-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        let id = this.getAttribute('data-id');
+        document.getElementById('campaign_id').value = id;
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends "layouts/donor_layout.html" %}
+{% load static %}
+
+{% block content %}
+<section class="hero-banner text-center">
+  <div class="container">
+    <h1 class="fw-bold text-white">Donor Dashboard</h1>
+    <p class="lead">
+      {% comment %} Welcome {{ request.user.username }} 👋   {% endcomment %}
+      {% comment %} <br>Empowering transparency through verified donations {% endcomment %}
+    </p>
+  </div>
+</section>
+<div class="container py-4">
+<style>
+.summary-card {
+  border: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.summary-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.12);
+}
+
+.icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 1.4rem;
+  position: absolute;
+  top: -22px;
+}
+</style>
+
+  <!-- PAGE HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold">My Donations</h4>
+    <a href="{% url 'campaigns' %}" class="btn btn-primary btn-sm">
+      Donate Now
+    </a>
+  </div>
+
+  <!-- ================= DONATION SUMMARY ================= -->
+  <div class="row g-4 mb-5">
+
+  <!-- TOTAL AMOUNT -->
+  <div class="col-md-4">
+    <div class="card summary-card shadow-sm h-100">
+      <div class="card-body position-relative">
+        <div class="icon-box bg-success">
+          <i class="bi bi-cash-coin"></i>
+        </div>
+        <h6 class="text-muted mt-4">Total Amount Donated</h6>
+        <h3 class="fw-bold text-success">₹ {{total_data|default:0}}</h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOTAL DONATIONS -->
+  <div class="col-md-4">
+    <div class="card summary-card shadow-sm h-100">
+      <div class="card-body position-relative">
+        <div class="icon-box bg-primary">
+          <i class="bi bi-receipt"></i>
+        </div>
+        <h6 class="text-muted mt-4">Total Donations</h6>
+        <h3 class="fw-bold">{{data|length}}</h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANONYMOUS DONATIONS -->
+  <div class="col-md-4">
+    <div class="card summary-card shadow-sm h-100">
+      <div class="card-body position-relative">
+        <div class="icon-box bg-warning text-dark">
+          <i class="bi bi-shield-lock-fill"></i>
+        </div>
+        <h6 class="text-muted mt-4">Participated Campaigns</h6>
+        <h3 class="fw-bold">{{ total_campaigns }}</h3>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+  <!-- ================= DONATION LIST ================= -->
+  <div class="card shadow-sm">
+    <div class="card-header fw-bold">
+      Donation History
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>sl no</th>
+            <th>Campaign</th>
+            <th>NGO</th>
+            <th>Amount</th>
+            <th>Blockchain</th>
+            <th>Date</th>
+            <th>Receipt</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for i in data %}
+          <tr>
+            <td>{{forloop.counter}}</td>
+            <td>{{i.campaign.title}}</td>
+            <td>{{i.campaign.ngo.trust_name}}</td>
+            <td>₹ {{i.amount}}</td>
+            
+            <td>
+              <span class="badge bg-info">Verified</span>
+            </td>
+            <td>{{i.donation_date}}</td>
+            <td>
+              {% if i.payment_status == "success" %}
+                <a href="{% url 'download_receipt' i.id %}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-download"></i> Receipt
+                </a>
+              {% else %}
+                <span class="text-muted">Unavailable</span>
+              {% endif %}
+            </td>
+            
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ================= INFO SECTION ================= -->
+  <div class="alert alert-info mt-4">
+    <strong>Transparency Notice:</strong>
+    All successful donations are recorded on the blockchain and can be verified
+    using the transaction hash.
+  </div>
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h5 class="fw-bold mb-3">Donation Categories</h5>
+
+      {% for cat in category_stats %}
+        <p class="mb-1">{{ cat.name }}</p>
+
+        <div class="progress mb-3">
+          <div class="progress-bar 
+              {% if cat.percent < 40 %} bg-warning
+              {% elif cat.percent < 70 %} bg-info
+              {% else %} bg-success
+              {% endif %}"
+              style="width: {{ cat.percent }}%">
+              {{ cat.percent }}%
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-muted">No donations yet</p>
+      {% endfor %}
+    </div>
+  </div>
+
+
+</div>
+
+{% endblock content %}

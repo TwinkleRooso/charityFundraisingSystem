@@ -1,0 +1,92 @@
+{% extends 'layouts/ngo_layout.html' %}
+{% block content %}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-4">
+
+                    <h4 class="mb-3">Use Campaign Funds</h4>
+                    <h6 class="text-muted">{{ campaign.title }}</h6>
+                    <p class="text-success fw-bold">
+                        Available Balance: ₹ {{ balance }}
+                    </p>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label>Amount Used</label>
+                            <input type="number"
+                            step="0.01"
+                            name="amount"
+                            id="amountUsed"
+                            class="form-control"
+                            max="{{ balance }}"
+                            required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Purpose</label>
+                            <input type="text" name="purpose"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>Upload Proof (Bill / Photo / Receipt)</label>
+                            <input type="file" name="proof_document" class="form-control" required>
+
+                        </div>
+
+                        
+
+                        <button class="btn btn-primary w-100">
+                            Submit Utilization
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const balance = parseFloat("{{ balance }}");
+    const amountInput = document.getElementById("amountUsed");
+    const form = amountInput.closest("form");
+
+    form.addEventListener("submit", function(e){
+
+        let amount = parseFloat(amountInput.value);
+
+        if (amount > balance) {
+            e.preventDefault();
+
+            Swal.fire({
+                icon: "error",
+                title: "Invalid Amount",
+                text: "Entered amount exceeds available balance!"
+            });
+        }
+
+        if (amount <= 0) {
+            e.preventDefault();
+
+            Swal.fire({
+                icon: "warning",
+                title: "Invalid Amount",
+                text: "Amount must be greater than 0."
+            });
+        }
+
+    });
+
+});
+</script>
+{% endblock %}

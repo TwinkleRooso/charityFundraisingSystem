@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+
+
+
+
+
+
+
+
+
+.small-text {
+    font-size: 12px;
+    color: #777;
+}
+
+/* Info Section */
+.info-section {
+    margin-bottom: 30px;
+}
+
+.info-section table {
+    width: 100%;
+}
+
+.info-section td {
+    padding: 5px 0;
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.items-table th {
+    background: #2c3e50;
+    color: white;
+    padding: 10px;
+    text-align: left;
+}
+
+.items-table td {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+/* Total */
+.total {
+    text-align: right;
+    margin-top: 20px;
+}
+
+.total h3 {
+    margin: 0;
+}
+
+/* Footer */
+.footer {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 12px;
+    color: #777;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 10px;
+    background: #27ae60;
+    color: #fff;
+    font-size: 12px;
+    border-radius: 4px;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="invoice-box">
+
+    <!-- Header -->
+<div class="d-flex justify-content-between" >
+    <h2 style="margin:0;">Donation Receipt</h2>
+    <div>
+        <span>Receipt ID: {{ donation.id }}</span> | <span>Date:{{ donation.donation_date|date:"d M Y" }}</span>
+    </div>
+    <div>
+        <span>NGO: {{ donation.campaign.ngo.trust_name }}</span><br>
+        <span>Billed To: {{ donation.donor.user.username }}</span>
+                    
+    </div>
+   
+</div>
+
+    
+    
+
+    <!-- Items Table -->
+    <table class="items-table">
+        <tr>
+            <th>Campaign</th>
+            <th>Description</th>
+            <th style="text-align:right;">Amount</th>
+        </tr>
+
+        <tr>
+            <td>{{ donation.campaign.title }}</td>
+            <td>Donation towards campaign support</td>
+            <td style="text-align:right;">₹ {{ donation.amount }}</td>
+        </tr>
+    </table>
+
+    <!-- Total -->
+    <div class="total">
+        <h3>Total: ₹ {{ donation.amount }}</h3>
+        <p>
+            Status:
+            <span class="badge">{{ donation.payment_status }}</span>
+        </p>
+    </div>
+
+    <!-- Verification -->
+    <div style="margin-top:20px;">
+        <strong>Blockchain Verification:</strong> Verified Transaction
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        This is a system-generated receipt.<br>
+        Thank you for your generous contribution ❤️
+    </div>
+
+</div>
+
+</body>
+</html>

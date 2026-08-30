@@ -1,0 +1,147 @@
+{% extends 'layouts/admin_layout.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container-fluid py-4">
+    <h4 class="fw-bold mb-4">Registered Organizations</h4>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 ">
+        <!-- NGO data -->
+         {% for i in ngo_data %}
+         
+         <div class="col-xxl-4 col-xl-6 col-lg-6 searchable-item"
+            data-title="
+                {{ i.trust_name|lower }}
+                {{ i.contact_person|lower }}
+                {{ i.user.email|lower }}
+                {{ i.user.phone|lower }}
+                {{ i.verification_status|lower }}
+            ">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <img src="{% static 'admin/img/icons/partners.png' %}"
+                             class="rounded-circle me-3"
+                             width="70" height="70">
+
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 fw-semibold">{{i.trust_name}}</h6>
+                                <small class="text-muted">
+                                    REG-{{ i.user.date_joined|date:"Y-m-d" }}
+                                </small><br>
+                                {% if i.is_verified == 1 %}
+                                <small class="text-success" >(verified)</small>
+                                {% else %}
+                                <small class="text-danger" >(need verification)</small>
+                                {% endif %}
+                        </div>
+                        <a href="javascript:void(0);" class="action-btn" data-id="{{ i.id }}" data-action="toggle" data-status="{{ i.verification_status }}">
+
+                        <i class="menu-icon tf-icons bx
+                        {% if i.is_verified == 1 %}
+                        {% if i.verification_status == 'active' %}
+                            bx-lock-open text-success
+                        {% elif i.verification_status == 'blocked' %}
+                            bx-lock-alt text-danger
+                        {% else %}
+                            bx-lock text-primary
+                        {% endif %}
+                         {% endif %}
+                        "></i>
+                        </a>
+
+                        <span class="badge {% if i.verification_status == 'active' %}bg-success{% elif i.verification_status == 'inactive' %}bg-primary{% else %}bg-danger{% endif %}">
+                            {{ i.verification_status }}
+                        </span>
+                    </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <table class="table table-sm table-borderless mb-3">
+                                <tr>
+                                    <td class="fw-semibold text-muted">Contact</td>
+                                    <td>{{ i.contact_person }} ({{ i.user.phone }})</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-muted">Email</td>
+                                    <td>{{ i.user.email }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-muted">Campaigns</td>
+                                    <td>5</td>
+                                </tr>
+                            </table>
+
+                             <img src="{% static 'admin/img/icons/donation.gif' %}"
+                                 class="rounded-circle ms-3"
+                                 width="60" height="60"> 
+                        </div>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-outline-primary btn-sm w-100" href="{% url 'ngo_proof_view' i.id %}">
+                            View
+                        </a>
+                        <button class="btn btn-outline-danger btn-sm w-100 action-btn" data-id="{{ i.id }}" data-action="block">
+
+                            Block
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+         {% endfor %}
+    </div>
+    <script>
+        document.querySelectorAll(".action-btn").forEach(btn => {
+            btn.addEventListener("click", function() {
+
+                let orgId = this.getAttribute("data-id");
+                let actionType = this.getAttribute("data-action");
+                let status = this.getAttribute("data-status");
+
+                let text = "";
+
+                if (actionType === "block") {
+                    text = "Do you really want to block this organization?";
+                } else {
+                    let action = (status === "active") ? "deactivate" : "activate";
+                    text = "Do you want to " + action + " this organization?";
+                }
+
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: text,
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "Cancel"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+
+                        fetch("{% url 'toggle_org_status' %}", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "X-CSRFToken": "{{ csrf_token }}"
+                            },
+                            body: JSON.stringify({
+                                org_id: orgId,
+                                action: actionType
+                            })
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.status === "success") {
+                                Swal.fire("Done!", data.message, "success")
+                                .then(() => location.reload());
+                            } else {
+                                Swal.fire("Error", data.message, "error");
+                            }
+                        });
+
+                    }
+                });
+
+            });
+        });
+    </script>
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+/* FLIP CARD */
+.flip-card {
+    perspective: 1000px;
+    width: 340px;
+    height: 220px;
+}
+
+.flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.7s ease;
+    transform-style: preserve-3d;
+}
+
+.flip-card:hover .flip-inner {
+    transform: rotateY(180deg);
+}
+
+/* FRONT & BACK */
+.front, .back {
+    backface-visibility: hidden;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+/* BACK SIDE */
+.back {
+    background: #566a7f;
+    color: white;
+    transform: rotateY(180deg);
+    border-radius: 15px;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+.back h5 {
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+.back .address {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* CARD DESIGN */
+.profile-card {
+    display: flex;
+    width: 340px;
+    height: 220px;
+    border-radius: 15px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(0,0,0,.1);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* LEFT */
+.left {
+    flex: 1;
+    padding: 25px;
+    text-align: center;
+}
+
+.avatar1 {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid #566a7f;
+    margin: 0 auto 15px;
+}
+
+.avatar1 img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.left h3 {
+    margin: 5px 0;
+    font-size: 18px;
+    color: #566a7f;
+}
+
+.left p {
+    font-size: 13px;
+    color: #888;
+}
+
+/* RIGHT */
+.right {
+    width: 120px;
+    background: #566a7f;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    text-align: center;
+}
+
+.stat h4 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.stat span {
+    font-size: 12px;
+}

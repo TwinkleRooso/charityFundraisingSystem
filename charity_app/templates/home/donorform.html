@@ -1,0 +1,110 @@
+{% extends "layouts/main_layout.html" %}
+{% load static %}
+{% block content %}
+<style>
+    .error-msg { font-size: 12px; display: none; color: red; }
+    .valid-msg { font-size: 12px; color: green; display: none; }
+    .is-invalid { border-color: red !important; }
+    .is-valid { border-color: green !important; }
+</style>
+
+<div class="hero-wrap" style="background-image: url('{% static 'home/images/bg_1.jpg' %}')" data-stellar-background-ratio="0.5">
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="row no-gutters slider-text align-items-center justify-content-center">
+            <div class="col-md-7 text-center">
+                <h1 class="mb-3 bread">Register</h1>
+            </div>
+        </div>
+    </div>
+</div>
+<section class="ftco-section contact-section ftco-degree-bg">
+    <div class="container">
+        <div class="block-9 align-items-center">
+            <h4 class="text-center mb-4">Create Your Account</h4>
+             <form method="post" id="donorForm" class="row" style="display:flex;">
+        {% csrf_token %}
+        <input type="hidden" name="role" value="donor">
+
+        <div class="form-group col-md-6">
+            <label>First Name</label>
+            <input type="text" name="fname" class="form-control" placeholder="First Name" 
+                oninput="allowOnlyLetters(this)" required>
+            <small class="text-danger error-msg"></small>
+            <small class="valid-msg">Looks good ✔</small>
+        </div>
+
+        <div class="form-group col-md-6">
+            <label>Last Name</label>
+            <input type="text" name="lname" class="form-control" placeholder="Last Name" 
+                oninput="allowOnlyLetters(this)" required>
+            <small class="text-danger error-msg"></small>
+            <small class="valid-msg">Looks good ✔</small>
+        </div>
+
+        <div class="form-group col-md-6">
+            <input type="email" name="email" id="donor_email" class="form-control" 
+                placeholder="Email" required oninput="validateEmail(this)">
+            <small class="text-danger error-msg"></small>
+            <small class="valid-msg">Email format is correct ✔</small>
+        </div>
+
+        <div class="form-group col-md-6">
+            <input type="text" name="username" id="donor_username" class="form-control" 
+                placeholder="Username" required oninput="validateUsername(this)">
+            <small class="text-danger error-msg"></small>
+            <small class="valid-msg">Username available ✔</small>
+        </div>
+
+        <div class="form-group col-md-6">
+            <input type="tel" name="phone" id="donor_phone" class="form-control" 
+                placeholder="Phone Number" required oninput="validatePhone(this)">
+            <small class="text-danger error-msg"></small>
+            <small class="valid-msg">Valid phone number ✔</small>
+        </div>
+
+
+        <div class="form-group col-md-12">
+            <input type="text" name="donor_address" id="donor_address" class="form-control" 
+                placeholder="Address (House No, Street, City)" required oninput="validateAddress(this)">
+            <small class="text-danger error-msg"></small>
+            <small class="valid-msg">Address looks complete ✔</small>
+        </div>
+
+        <div class="form-group col-md-6">
+            <input type="password" name="password" id="donorPassword" class="form-control" 
+                placeholder="Password" required oninput="validateDonorPassword()">
+            <small class="text-danger error-msg"></small>
+        </div>
+
+        <div class="form-group col-md-6">
+            <input type="password" name="confirm_password" id="donorConfirmPassword" class="form-control" 
+                placeholder="Confirm Password" required oninput="validateDonorConfirm()">
+            <small class="text-danger error-msg"></small>
+        </div>
+
+        <div class="form-group col-md-12 text-center">
+          <button type="submit" class="btn btn-primary py-3 px-5">Register as Donor</button>
+        </div>
+      </form>
+        </div>
+    </div>
+</section>
+<script src="{% static 'home/js/donor_reg_validation.js' %}"></script>
+<script>
+window.addEventListener("load", function () {
+  setTimeout(function () {
+    const form = document.getElementById("donorForm");
+    if (!form) return;
+
+    const offset = 120;
+    const top = form.getBoundingClientRect().top + window.pageYOffset - offset;
+
+    window.scrollTo({
+      top: top,
+      behavior: "smooth"
+    });
+  }, 500);
+});
+</script>
+{% endblock %}

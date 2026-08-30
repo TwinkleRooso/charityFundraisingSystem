@@ -1,0 +1,599 @@
+{% extends "layouts/main_layout.html" %}
+{% block content %}
+{% load static %}
+  <div class="hero-wrap" style="background-image: url('{% static 'home/images/slider.jpg' %}');">
+      <div class="overlay"></div>
+      <div class="container">
+        <div class="row no-gutters slider-text align-items-center justify-content-center" data-scrollax-parent="true">
+          <div class="col-md-7 ftco-animate text-center" data-scrollax=" properties: { translateY: '70%' }">
+            <img src="{% static 'home/images/helping.png' %}" alt="" style="width: 40%;filter: invert(1);">
+            <h1 class="mb-4 " data-scrollax="properties: { translateY: '30%', opacity: 1.6 }" style="text-shadow: 1px 1px 3px rgba(0,0,0,0.4);">
+              Connecting Hearts with Help
+            </h1>
+          </div>
+        </div>
+      </div>
+  </div>
+    <style>
+.category-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.category-scroll {
+  display: flex;
+  overflow-x: auto;
+  gap: 10px;
+  padding: 10px 40px;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  flex: 1;
+}
+
+.category-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-pill {
+  white-space: nowrap;
+  padding: 8px 18px;
+  border-radius: 50px;
+  border: 1px solid #ddd;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.filter-pill.active {
+  color: #fff;
+}
+
+.scroll-btn {
+  position: absolute;
+  background: white;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-shadow: 0 5px 20px rgba(0,0,0,.2);
+  z-index: 5;
+  cursor: pointer;
+}
+
+.scroll-left {
+  left: 0;
+}
+
+.scroll-right {
+  right: 0;
+}
+</style>
+<style>
+  
+  .gallery-item img{
+    transition:0.4s;
+}
+.gallery-item img:hover{
+    transform:scale(1.07);
+    box-shadow:0 15px 40px rgba(0,0,0,.3);
+}
+
+  .ftco-intro .block-18.color-1 {
+      background: rgb(0, 0, 30);
+      color:white;
+     }
+    .ftco-intro .block-18.color-2 {
+      background: rgb(18, 18, 56);
+      color:white;}
+    .ftco-intro .block-18.color-3 {
+      background: rgb(36, 36, 65);
+      color:white;}
+      .staff {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.staff .d-flex {
+    flex: 1;   /* take all available space */
+}
+
+.staff button {
+    margin-top: auto; /* push button to bottom */
+}
+.video-hero {
+    position: relative;
+    width: 100%;
+    height: 75vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Video full background */
+.video-hero video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    transform: translate(-50%, -50%);
+    object-fit: cover;
+    z-index: 1;
+}
+
+/* Dark overlay for readability */
+.video-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 2;
+}
+
+/* Center text */
+.video-content {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    color: white;
+    max-width: 700px;
+    padding: 20px;
+}
+
+.video-content h2 {
+    font-size: 3rem;
+    font-weight: 700;
+    text-shadow: 0 5px 20px rgba(0,0,0,0.8);
+}
+
+.video-content p {
+    font-size: 1.2rem;
+    margin-top: 15px;
+    opacity: 0.9;
+}
+
+
+</style>
+  <section class="ftco-counter ftco-intro">
+    <div class="container">
+
+      <div class="owl-carousel how-it-works-carousel ftco-animate">
+
+        <!-- SLIDE 1 -->
+        <div class="item">
+          <div class="row no-gutters">
+
+            <div class="col-md-4 d-flex justify-content-center counter-wrap">
+              <div class="block-18 color-1 align-items-stretch">
+                <div class="text">
+                  <img src="{% static 'home/images/fundraising.png' %}" class="img-fluid w-25 mx-auto" alt="">
+                  <h3 class="text-white text-center">Choose a Campaign</h3>
+                  <hr>
+                  <p class="text-justify">Browse verified charity campaigns and choose a cause that matches your values and interests.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4 d-flex justify-content-center counter-wrap">
+              <div class="block-18 color-2 align-items-stretch">
+                <div class="text">
+                  <img src="{% static 'home/images/fundraising.png' %}" class="img-fluid w-25 mx-auto" alt="">
+                  <h3 class="text-white text-center">Campaign Details</h3>
+                  <hr>
+                  <p class="text-justify">Donors can explore a list of verified fundraising campaigns and select a suitable cause based on transparency, objectives, and social impact.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4 d-flex justify-content-center counter-wrap">
+              <div class="block-18 color-3 align-items-stretch">
+                <div class="text">
+                  <img src="{% static 'home/images/campaign-removebg-preview.png' %}" class="img-fluid w-100" alt="">
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SLIDE 2 -->
+        <div class="item">
+          <div class="row no-gutters">
+
+            <div class="col-md-4 d-flex justify-content-center counter-wrap">
+              <div class="block-18 color-1 align-items-stretch">
+                <div class="text">
+                  <img src="{% static 'home/images/give-love.png' %}" class="img-fluid w-25 mx-auto" alt="">
+                  <h3 class="text-white text-center">Make a Donation</h3>
+                  <hr>
+                  <p class="text-justify">Donors can contribute funds securely through integrated payment gateways with automatic transaction recording.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4 d-flex justify-content-center counter-wrap">
+              <div class="block-18 color-2 align-items-stretch">
+                <div class="text">
+                  <img src="{% static 'home/images/give-love.png' %}" class="img-fluid w-25 mx-auto" alt="">
+                  <h3 class="text-white text-center">Secure Payment</h3>
+                  <hr>
+                  <p class="text-justify">Donate securely through trusted payment gateways, with every transaction recorded on the blockchain</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4 d-flex justify-content-center counter-wrap">
+              <div class="block-18 color-3 align-items-stretch">
+                <div class="text">
+                  <img src="{% static 'home/images/campaign1-removebg-preview.png' %}" class="img-fluid w-100" alt="">
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SLIDE 3 -->
+        <div class="item">
+          <div class="row no-gutters">
+
+            <div class="col-md-4 d-flex justify-content-center counter-wrap">
+              <div class="block-18 color-1 align-items-stretch">
+                <div class="text">
+                  <img src="{% static 'home/images/blockchain.png' %}" class="img-fluid w-25 mx-auto" alt="">
+                  <h3 class="text-white text-center">Blockchain Verified</h3>
+                  <hr>
+                  <p class="text-justify">All donation transactions are validated and stored as immutable blockchain records, ensuring data integrity.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4 d-flex justify-content-center counter-wrap">
+              <div class="block-18 color-2 align-items-stretch">
+                <div class="text">
+                  <img src="{% static 'home/images/blockchain.png' %}" class="img-fluid w-25 mx-auto" alt="">
+                  <h3 class="text-white text-center">Full Transparency</h3>
+                  <hr>
+                  <p class="text-justify">Each transaction is blockchain-verified, ensuring complete transparency and preventing fund manipulation.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4 d-flex justify-content-center counter-wrap">
+              <div class="block-18 color-3 align-items-stretch">
+                <div class="text">
+                  <img src="{% static 'home/images/donation-removebg-preview.png' %}" class="img-fluid w-100" alt="">
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+    <section class="ftco-section">
+    	<div class="container">
+    		<div class="row">
+          <div class="col-md-4 d-flex align-self-stretch ftco-animate">
+            <div class="media block-6 d-flex services p-3 py-4 d-block">
+              <div class="icon d-flex mb-3"><span class="flaticon-donation-1"></span></div>
+              <div class="media-body pl-4">
+                <h3 class="heading">Choose a Campaign</h3>
+                <p>Even the all-powerful Pointing has no control about the blind texts it is an almost unorthographic.</p>
+              </div>
+            </div>      
+          </div>
+          <div class="col-md-4 d-flex align-self-stretch ftco-animate">
+            <div class="media block-6 d-flex services p-3 py-4 d-block">
+              <div class="icon d-flex mb-3"><span class="flaticon-donation-1"></span></div>
+              <div class="media-body pl-4">
+                <h3 class="heading">Make Donation</h3>
+                <p>Even the all-powerful Pointing has no control about the blind texts it is an almost unorthographic.</p>
+              </div>
+            </div>      
+          </div>
+          <div class="col-md-4 d-flex align-self-stretch ftco-animate">
+            <div class="media block-6 d-flex services p-3 py-4 d-block">
+              <div class="icon d-flex mb-3"><span class="flaticon-charity"></span></div>
+              <div class="media-body pl-4">
+                <h3 class="heading">Become A Volunteer</h3>
+                <p>Even the all-powerful Pointing has no control about the blind texts it is an almost unorthographic.</p>
+              </div>
+            </div>      
+          </div>
+        </div>
+    	</div>
+    </section>
+
+    <section class="ftco-section bg-light">
+    	<div class="container-fluid">
+    		<div class="row justify-content-center mb-5 pb-3">
+          <div class="col-md-5 heading-section ftco-animate text-center">
+            <h2 class="mb-4">Our Causes</h2>
+            <p>Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts.</p>
+          </div>
+        </div>
+    		<div class="row">
+    			<div class="col-md-12 ftco-animate">
+    				<div class="carousel-cause owl-carousel">
+              {% for i in campaign %}
+	    				<div class="item">
+	    					<div class="cause-entry">
+		    					<a href="#" class="img" style="background-image: url('{% static i.file %}');"></a>
+		    					<div class="text p-3 p-md-4">
+		    						<h3><a href="#">{{i.campaign.title}}</a></h3>
+		    						<p>{{i.campaign.description}}</p>
+		    						<span class="donation-time mb-3 d-block">{{i.campaign.created_at}}</span>
+		                <div class="progress custom-progress-success">
+                    <div class="progress-bar bg-primary"
+                        role="progressbar"
+                        style="width: {{ i.campaign.progress }}%;"
+                        aria-valuenow="{{ i.campaign.progress }}"
+                        aria-valuemin="0"
+                        aria-valuemax="100">
+                        {{ i.campaign.progress }}%
+                    </div>
+                  </div>
+
+		                <span class="fund-raised d-block">₹{{i.campaign.collected_amount|floatformat:0}}/- raised of ₹{{i.campaign.target_amount|floatformat:0}}/-</span>
+		    					</div>
+		    				</div>
+	    				</div>
+              {% endfor %}
+    				</div>
+    			</div>
+    		</div>
+    	</div>
+    </section>
+
+    <section class="ftco-section">
+      <div class="container">
+      	<div class="row justify-content-center mb-5 pb-3">
+          <div class="col-md-7 heading-section ftco-animate text-center">
+            <h2 class="mb-4">Latest Donations</h2>
+            <p>Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts.</p>
+          </div>
+        </div>
+        <div class="row">
+          {% for i in latest_donations %}
+        	<div class="col-lg-4  mb-sm-4 ftco-animate">
+        		<div class="staff">
+        			<div class="d-flex mb-4">
+        				<div class="img" style="background-image: url('{% static "home/images/avatar.jpg" %}');"></div>
+        				<div class="info ml-4">
+        					<h3><a href="teacher-single.html">
+                  
+                    {% if i.donor__anonymous_allowed %}
+                    Anonymous
+                  {% else %}
+                  
+                  {{ i.donor__first_name }} {{i.donor__last_name}}
+                    
+                  {% endif %}
+                    </a></h3>
+        					<div class="text">
+		        				<p>Donated <b style="color: navy;">₹{{i.total_amount|floatformat:0}}</b> for <b style="text-decoration: none;color: navy;">{{i.campaign__title}}</b></p>
+		        			</div>
+        				</div>
+        			</div>
+              <a href="{% url 'login' %}" class="btn btn-primary w-100">donate now</a>
+        		</div>
+        	</div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    <section class="ftco-section bg-light">
+      <div class="container">
+
+        <div class="row justify-content-center mb-5">
+          <div class="col-md-7 heading-section text-center">
+            <h2>Browse by Category</h2>
+            <p>Find campaigns by the cause you care about</p>
+          </div>
+        </div>
+
+        <div class="row">
+
+          {% for c in categories %}
+          <div class="col-md-3 col-sm-6 ftco-animate d-flex">
+            <div class="category-card text-center p-4 shadow-sm rounded w-100 d-flex flex-column align-items-center justify-content-center">
+
+                {% if c.icon %}
+                    <img src="{% static c.icon %}" class="img-fluid mb-3" style="height:60px; object-fit:contain;">
+                {% endif %}
+
+                <h5 class="mt-auto">{{ c.name }}</h5>
+
+                <a href="" class="stretched-link"></a>
+
+            </div>
+        </div>
+
+          {% endfor %}
+
+        </div>
+
+      </div>
+    </section>
+   <section class="video-hero">
+  <video autoplay muted loop playsinline>
+    <source src="{% static 'home/video/help.mp4' %}" type="video/mp4">
+  </video>
+
+  <div class="video-overlay"></div>
+
+  <div class="video-content">
+    <h2 class="text-white">Our Mission in Action</h2>
+    <p>Together, we create real impact for real people.</p>
+    <a href="{% url 'login' %}" class="btn btn-primary mt-3">Donate Now</a>
+  </div>
+</section>
+
+<section class="ftco-section bg-light">
+  <div class="container">
+
+    <div class="row justify-content-center mb-4">
+      <div class="col-md-8 text-center">
+        <h2>Campaign Gallery</h2>
+        <p>Real moments from our fundraising campaigns</p>
+      </div>
+    </div>
+
+    <!-- Campaign Filter Buttons -->
+
+
+<div class="mb-4">
+  <div class="category-wrapper">
+
+    <!-- Left Arrow -->
+    <a onclick="scrollCategory(-200)">
+      <img src="{% static 'home/icons/back.png' %}" style="width:30px; height:30px;">
+    </a>
+
+    <!-- Categories -->
+    <div class="category-scroll" id="categoryScroll">
+
+      <button class="filter-pill active filter-btn bg-primary" data-filter="all">
+        All Campaigns
+      </button>
+
+      {% for c in categories %}
+        <button class="filter-pill filter-btn"
+          data-filter="camp{{c.id}}">
+          {{ c.name }}
+      </button>
+
+      {% endfor %}
+
+    </div>
+
+    <!-- Right Arrow -->
+    <a class="" onclick="scrollCategory(200)" >
+      <img src="{% static 'home/icons/next.png' %}" style="width:30px; height:30px;">
+    </a>
+
+  </div>
+</div>
+<script>
+function scrollCategory(value){
+  document.getElementById("categoryScroll").scrollLeft += value;
+}
+</script>
+
+
+    <!-- Gallery -->
+    <div class="row gallery-container g-4">
+
+      {% for img in gallery %}
+        <div class="col-md-3 col-sm-6 gallery-item camp{{ img.campaign.category.id }}">
+          <div class="mb-4">
+
+            {% if img.image %}
+              <img src="{% static img.image %}"
+                  class="img-fluid rounded shadow"
+                  style="height:230px; width:100%; object-fit:cover;">
+            {% else %}
+              <img src="{% static 'home/images/pagenotfound.png' %}"
+                  class="img-fluid rounded shadow"
+                  style="height:230px; width:100%; object-fit:cover;">
+            {% endif %}
+
+            <div class="bg-dark text-white p-2 small text-center" style="opacity:0.75">
+              {{ img.campaign.title }}
+            </div>
+
+          </div>
+        </div>
+      {% endfor %}
+      <div id="noResults" class="text-center w-100 mt-4" style="display:none;">
+          <img src="{% static 'home/images/pagenotfound.png' %}" style="width:200px; opacity:.7">
+          <h4 class="mt-3 text-muted">No campaigns found for this category</h4>
+      </div>
+
+
+
+    </div>
+
+  </div>
+</section>
+
+<script>
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", function () {
+    let filter = this.getAttribute("data-filter");
+    let visibleCount = 0;
+
+    document.querySelectorAll(".gallery-item").forEach(item => {
+      if (filter === "all" || item.classList.contains(filter)) {
+        item.style.display = "block";
+        visibleCount++;
+      } else {
+        item.style.display = "none";
+      }
+    });
+
+    // Show or hide "No results" message
+    let noResults = document.getElementById("noResults");
+    if (visibleCount === 0) {
+      noResults.style.display = "block";
+    } else {
+      noResults.style.display = "none";
+    }
+  });
+});
+</script>
+
+
+<script>
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", function () {
+    let filter = this.getAttribute("data-filter");
+
+    document.querySelectorAll(".gallery-item").forEach(item => {
+      if (filter === "all" || item.classList.contains(filter)) {
+        item.style.display = "block";
+      } else {
+        item.style.display = "none";
+      }
+    });
+  });
+});
+</script>
+
+		{% comment %} <section class="ftco-section-3 img" style="background-image: url('{% static "home/images/bg_3.jpg" %}');">
+    	<div class="overlay"></div>
+    	<div class="container">
+    		<div class="row d-md-flex">
+    		<div class="col-md-6 d-flex ftco-animate">
+    			<div class="img img-2 align-self-stretch" style="background-image: url('{% static "home/images/bg_4.jpg" %}');"></div>
+    		</div>
+    		<div class="col-md-6 volunteer pl-md-5 ftco-animate">
+    			<h3 class="mb-3">Be a volunteer</h3>
+    			<form action="#" class="volunter-form">
+            <div class="form-group">
+              <input type="text" class="form-control" placeholder="Your Name">
+            </div>
+            <div class="form-group">
+              <input type="text" class="form-control" placeholder="Your Email">
+            </div>
+            <div class="form-group">
+              <textarea name="" id="" cols="30" rows="3" class="form-control" placeholder="Message"></textarea>
+            </div>
+            <div class="form-group">
+              <input type="submit" value="Send Message" class="btn btn-white py-3 px-5">
+            </div>
+          </form>
+    		</div>    			
+    		</div>
+    	</div>
+    </section> {% endcomment %}
+
+{% endblock content %}

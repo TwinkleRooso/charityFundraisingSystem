@@ -1,0 +1,42 @@
+{% extends 'layouts/admin_layout.html' %}
+{% load static %}
+{% block content %}
+<div class="container my-4">
+    <h4 class="fw-bold mb-4">📈 Trending Campaigns</h4>
+    <p class="text-muted">Campaigns with the most community support this week.</p>
+
+    <div class="row">
+        {% for campaign in trending_campaigns %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                {% with campaign.documents.all|first as doc %}
+                <img src="{% static doc.file %}" 
+                     class="card-img-top" style="height: 200px; object-fit: cover;">
+                {% endwith %}
+
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">{{ campaign.title }}</h5>
+                    <p class="text-muted small">{{ campaign.description|truncatechars:80 }}</p>
+                    
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between small mb-1">
+                            
+                            <span>{{ campaign.donor_count }} Donors</span>
+                            <span>{{ campaign.progress_percent|floatformat:0 }}%</span>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar bg-success" style="width: {{ campaign.progress_percent }}%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-0 pb-3">
+                    <a href="{% url 'campaign_detail' campaign.id %}" class="btn btn-primary btn-sm w-100">View Campaign</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p>No trending campaigns at the moment.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

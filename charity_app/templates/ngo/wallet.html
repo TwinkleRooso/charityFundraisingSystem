@@ -1,0 +1,124 @@
+{% extends "layouts/ngo_layout.html" %}
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <h4 class="fw-bold mb-4">💼 NGO Wallet</h4>
+
+    <!-- Wallet Summary -->
+    <div class="row mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm bg-light">
+                <div class="card-body">
+                    <h6>Total Received</h6>
+                    <h3 class="text-success">₹ {{ total_received }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm bg-light">
+                <div class="card-body">
+                    <h6>Total Used</h6>
+                    <h3 class="text-danger">₹ {{ total_used }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm bg-light">
+                <div class="card-body">
+                    <h6>Wallet Balance</h6>
+                    <h3 class="text-primary">₹ {{ balance }}</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Blockchain Ledger -->
+    <div class="card shadow-sm">
+        <div class="card-header fw-bold">
+            🔗 Blockchain Transactions
+        </div>
+
+        <table class="table table-bordered mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Txn Hash</th>
+                    <th>Donor</th>
+                    <th>Campaign</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for tx in ledger %}
+                <tr class="searchable-item"
+    data-search="
+        {{ tx.transaction_hash }}
+        {{ tx.donation.donor.user.username }}
+        {{ tx.donation.campaign.title }}
+        {{ tx.donation.amount }}
+        {{ tx.block_timestamp }}
+">
+                    <td>
+                        <small>{{ tx.transaction_hash|slice:":12" }}...</small>
+                    </td>
+                    <td>{{ tx.donation.donor.user.username }}</td>
+                    <td>{{ tx.donation.campaign.title }}</td>
+                    <td class="text-success">₹ {{ tx.donation.amount }}</td>
+                    <td>{{ tx.block_timestamp|date:"d M Y H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">
+                        No blockchain records yet
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("globalSearch");
+    if (!searchInput) return;
+
+    searchInput.addEventListener("keyup", function () {
+
+        let value = this.value.toLowerCase().trim();
+
+        // All searchable elements
+        let items = document.querySelectorAll(
+            ".searchable-item, .searchable-donor, .searchable-donation"
+        );
+
+        items.forEach(item => {
+
+            // Read searchable text
+            let text =
+                (item.dataset.title ||
+                 item.dataset.search ||
+                 item.innerText).toLowerCase();
+
+            if (text.includes(value)) {
+                item.style.display = "";
+            } else {
+                item.style.display = "none";
+            }
+
+        });
+
+    });
+
+});
+</script>
+{% endblock %}

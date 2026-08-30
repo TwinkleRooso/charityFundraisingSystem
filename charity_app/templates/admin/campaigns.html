@@ -1,0 +1,269 @@
+{% extends 'layouts/admin_layout.html' %}
+{% load static %}
+{% block content %}
+    
+
+    {% for i in Campaigns_list %}
+    <!-- Campaign Card -->
+    <div class="card border-0 shadow-sm mb-4 searchable-item"
+     data-title="{{ i.title|lower }}">
+        <div class="row g-0 align-items-center">
+
+            <!-- Image -->
+            <div class="col-md-4">
+                <img src="{% static i.documents.first.file %}"
+                     class="img-fluid h-100 w-100 rounded-start"
+                     style="object-fit:cover;">
+            </div>
+
+            <!-- Content -->
+            <div class="col-md-8">
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="badge 
+                                {% if i.status == 'active' %} bg-success
+                                {% elif i.status == 'pending' %} bg-primary
+                                {% elif i.status == 'blocked' %} bg-danger
+                                {% elif i.status == 'completed' %} bg-info
+                                {% elif i.status == 'closed' %} bg-secondary
+                                {% else %} bg-dark {% endif %}
+                                mb-2 text-uppercase">
+                                
+                                {{ i.status }}
+                            </span>
+
+                            <h5 class="fw-semibold mt-2">
+                                {{ i.title }}
+                                {% if i.is_urgent %}
+                                    <span class="badge bg-danger ms-2">URGENT</span>
+                                {% endif %}
+                            </h5>
+
+                            <small class="text-muted">
+                                NGO: {{i.ngo.trust_name}}
+                            </small>
+                        </div>
+                        <small class="text-muted">
+                            Ends: {{i.end_date}}
+                        </small>
+                    </div>
+
+                    <p class="text-muted mt-3">
+                        {{i.description}}
+                    </p>
+
+                    <!-- Progress -->
+                   <div class="mb-3">
+                        <div class="d-flex justify-content-between small">
+                           <span>₹ {{ i.collected_amount|floatformat:2 }} Raised</span>
+<span>Goal ₹ {{ i.target_amount|floatformat:2 }}</span>
+
+                        </div>
+
+                       {% if i.target_amount > 0 %}
+    {% widthratio i.collected_amount i.target_amount 100 as progress %}
+{% else %}
+    {% widthratio 0 1 100 as progress %}
+{% endif %}
+
+
+                        <div class="progress mt-1" style="height:7px;">
+                            <div class="progress-bar 
+                                {% if progress < 50 %} bg-warning
+                                {% elif progress < 80 %} bg-primary
+                                {% else %} bg-success {% endif %}"
+                                style="width: {{ progress }}%">
+                            </div>
+                        </div>
+
+                        <small class="text-muted">{{ progress }}% funded</small>
+                    </div>
+
+
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="{% url 'campaign_detail' i.id %}" class="btn btn-outline-primary btn-sm">
+                            View Campaign
+                        </a>
+                        <!-- Status Toggle -->
+                        <button class="btn btn-outline-warning btn-sm action-btn" 
+                                data-id="{{ i.id }}" 
+                                data-action="toggle" 
+                                data-status="{{ i.status }}">
+                            {% if i.status == 'active' %}Deactivate{% else %}Activate{% endif %}
+                        </button>
+                    </div>
+
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+    {% endfor %}
+    <!-- Add Campaign Modal -->
+    <div class="modal fade" id="addCampaignModal" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+
+        <form method="POST" enctype="multipart/form-data" action="{% url 'manage_campaigns' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create">
+
+            <div class="modal-header flex-column align-items-start">
+                <h5 class="modal-title">Create New Campaign</h5>
+                <div class="w-100 mt-2" style="border-bottom:2px solid #e0e0e0;"></div>
+                <button type="button" class="btn-close position-absolute end-0 top-0 m-3" data-bs-dismiss="modal"></button>
+            </div>
+
+
+            <div class="modal-body">
+
+            <!-- STEP 1 -->
+            <div id="step1">
+
+                <h6 class="mb-3 text-primary">Campaign Details</h6>
+
+                <div class="row">
+
+                <div class="col-md-12 mb-3">
+                    <label>Campaign Title</label>
+                    <input type="text" name="title" class="form-control" required>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label>Campaign Category</label>
+                    <select name="category" class="form-control" required>
+                        <option value="">Select Category</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.id }}">{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <div class="col-md-12 mb-3">
+                    <label>Target Amount (₹)</label>
+                    <input type="number" step="0.01" name="target_amount" class="form-control" required>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label>Description</label>
+                    <textarea name="description" class="form-control" rows="3" required></textarea>
+                </div>
+
+                </div>
+
+            </div>
+
+            <!-- STEP 2 -->
+            <div id="step2" style="display:none;">
+
+                <h6 class="mb-3 text-primary">Upload Campaign Proofs</h6>
+                <div class="col-md-12 mb-3">
+                <label>Start Date</label>
+                <input type="date" name="start_date" class="form-control" required>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                <label>End Date</label>
+                <input type="date" name="end_date" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                <label>Upload Documents / Images</label>
+                <input type="file" name="documents" class="form-control" multiple required>
+                <small class="text-muted">
+                    Upload legal proof, beneficiary details, hospital letter, images, etc.
+                </small>
+                </div>
+
+            </div>
+
+            </div>
+
+            <div class="modal-footer">
+            <button type="button" id="backBtn" class="btn btn-secondary" style="display:none;" onclick="showStep1()">Back</button>
+            <button type="button" id="nextBtn" class="btn btn-primary" onclick="showStep2()">Next</button>
+            <button type="submit" id="submitBtn" class="btn btn-success" style="display:none;">Create Campaign</button>
+            </div>
+
+        </form>
+
+        </div>
+    </div>
+    </div>
+    <!-- End Campaign Modal -->
+</div>
+
+<script>
+<!-- ---------------------------------------------------------------------------------- -->
+function showStep2(){
+  document.getElementById("step1").style.display = "none";
+  document.getElementById("step2").style.display = "block";
+
+  document.getElementById("nextBtn").style.display = "none";
+  document.getElementById("backBtn").style.display = "inline-block";
+  document.getElementById("submitBtn").style.display = "inline-block";
+}
+
+function showStep1(){
+  document.getElementById("step2").style.display = "none";
+  document.getElementById("step1").style.display = "block";
+
+  document.getElementById("nextBtn").style.display = "inline-block";
+  document.getElementById("backBtn").style.display = "none";
+  document.getElementById("submitBtn").style.display = "none";
+}
+</script>
+<script>
+document.querySelectorAll(".action-btn").forEach(btn => {
+    btn.addEventListener("click", function() {
+
+        let campaignId = this.getAttribute("data-id");
+        let currentStatus = this.getAttribute("data-status");
+
+        // Determine action based on current status
+        let newAction = (currentStatus === "active") ? "deactivate" : "activate";
+        let text = "Do you want to " + newAction + " this campaign?";
+
+        Swal.fire({
+            title: "Are you sure?",
+            text: text,
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes",
+            cancelButtonText: "Cancel"
+        }).then((result) => {
+            if (result.isConfirmed) {
+
+                fetch("{% url 'toggle_campaign_status' %}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": "{{ csrf_token }}"
+                    },
+                    body: JSON.stringify({
+                        campaign_id: campaignId,
+                        action: newAction
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === "success") {
+                        Swal.fire("Done!", data.message, "success")
+                        .then(() => location.reload());
+                    } else {
+                        Swal.fire("Error", data.message, "error");
+                    }
+                });
+
+            }
+        });
+
+    });
+});
+</script>
+
+<!-- ---------------------------------------------------------------------------------- -->
+{% endblock %}

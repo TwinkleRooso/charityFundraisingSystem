@@ -1,0 +1,70 @@
+{% extends "layouts/ngo_layout.html" %}
+{% block content %}
+
+<div class="container-fluid py-4">
+
+<h4 class="fw-bold mb-3">🔄 NGO Transactions</h4>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3">
+            <small>Total Received</small>
+            <h4 class="text-success">₹ {{ total_received }}</h4>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3">
+            <small>Total Spent</small>
+            <h4 class="text-danger">₹ {{ total_spent }}</h4>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3">
+            <small>Balance</small>
+            <h4 class="text-primary">₹ {{ balance }}</h4>
+        </div>
+    </div>
+</div>
+
+<table class="table table-bordered shadow-sm">
+    <thead class="table-light">
+        <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Campaign</th>
+            <th>Description</th>
+            <th>Amount</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for t in transactions %}
+        <tr>
+            {% if t.amount %}
+                <td>{{ t.donation_date|date:"d M Y H:i" }}</td>
+                <td class="text-success">Donation</td>
+                <td>{{ t.campaign.title }}</td>
+                <td>From {{ t.donor.user.username }}</td>
+                <td class="text-success">+₹ {{ t.amount }}</td>
+                <td>Confirmed</td>
+            {% else %}
+                <td>{{ t.updated_at|date:"d M Y H:i" }}</td>
+                <td class="text-danger">Expense</td>
+                <td>{{ t.campaign.title }}</td>
+                <td>{{ t.purpose }}</td>
+                <td class="text-danger">-₹ {{ t.amount_used }}</td>
+                <td>Approved</td>
+            {% endif %}
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" class="text-center text-muted">No transactions yet</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+</div>
+
+{% endblock %}

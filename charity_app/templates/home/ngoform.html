@@ -1,0 +1,347 @@
+{% extends "layouts/main_layout.html" %}
+{% load static %}
+{% block content %}
+<style>
+    .error-msg { font-size: 12px; display: none; color: red; }
+    .valid-msg { font-size: 12px; color: green; display: none; }
+    .is-invalid { border-color: red !important; }
+    .is-valid { border-color: green !important; }
+</style>
+
+<div class="hero-wrap" style="background-image: url('{% static 'home/images/bg_1.jpg' %}')" data-stellar-background-ratio="0.5">
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="row no-gutters slider-text align-items-center justify-content-center">
+            <div class="col-md-7 text-center">
+                <h1 class="mb-3 bread">Register</h1>
+            </div>
+        </div>
+    </div>
+</div>
+<section class="ftco-section contact-section ftco-degree-bg">
+    <div class="container">
+        <div class="block-9 align-items-center">
+            <h4 class="text-center mb-4">Create Your Account</h4>
+             <form method="post" enctype="multipart/form-data" id="ngoForm"
+          class="row" style="display: flex;" 
+          onsubmit="return validateFinalForm()" novalidate action="{% url 'register' type='ngo' %}">
+          
+        
+        {% csrf_token %}
+        <input type="hidden" name="role" value="ngo">
+        <input type="hidden" name="type" id="userType">
+
+        <div id="ngoStep1" class="ngo-step w-100 row">
+            <div class="col-md-12">
+                <h5 class="text-primary">Step 1: Trust Identity & Location</h5>
+                <hr>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>Registered Trust Name</label>
+                <input type="text" name="trust_name" id="trust_name" class="form-control" required oninput="allowOnlyLetters(this)">
+                <small class="text-danger error-msg"></small>
+                <small class="valid-msg">Looks good ✔</small>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>Date of Registration</label>
+                <input type="date" 
+                    name="registration_date" 
+                    id="registration_date" 
+                    class="form-control" 
+                    required 
+                    onchange="validateDate(this)">
+                <small class="text-danger error-msg"></small>
+                <small class="valid-msg">Looks Wow ✔</small>
+            </div>
+
+          <div class="form-group col-md-6">
+    <label>State of Registration</label>
+
+    <select name="state_registration" class="form-control" required>
+        <option value="">-- Select State --</option>
+        <option value="Kerala">Kerala</option>
+        <option value="Tamil Nadu">Tamil Nadu</option>
+        <option value="Karnataka">Karnataka</option>
+        <option value="Maharashtra">Maharashtra</option>
+        <option value="Gujarat">Gujarat</option>
+        <option value="Rajasthan">Rajasthan</option>
+        <option value="Uttar Pradesh">Uttar Pradesh</option>
+        <option value="West Bengal">West Bengal</option>
+        <option value="Punjab">Punjab</option>
+        <option value="Haryana">Haryana</option>
+        <option value="Delhi">Delhi</option>
+        <option value="Bihar">Bihar</option>
+        <option value="Assam">Assam</option>
+        <option value="Odisha">Odisha</option>
+        <option value="Madhya Pradesh">Madhya Pradesh</option>
+    </select>
+
+    <small class="text-danger error-msg"></small>
+    <small class="valid-msg">Wow Nice✔</small>
+</div>
+
+            <div class="form-group col-md-6">
+                <label>Trust Registration Number</label>
+                <input type="text" name="trust_registration_number" id="trust_reg_no" class="form-control" required oninput="validateTrustReg(this)">
+                <small class="text-danger error-msg"></small>
+                <small class="valid-msg">Valid registration number ✔</small>
+            </div>
+
+            <div class="form-group col-md-12">
+                <label>Registered Office Address</label>
+                <textarea 
+                    name="registered_address" 
+                    class="form-control" 
+                    required 
+                    minlength="10" 
+                    oninput="validateAddress(this)"></textarea>
+                <small class="text-danger error-msg"></small>
+                <small class="valid-msg" style="display:none; color: green;">Looks great ✔</small>
+            </div>
+
+            <div class="form-group col-md-12 text-right">
+                <button type="button" class="btn btn-primary" onclick="validateAndNext(1)">Next</button>
+            </div>
+        </div>
+
+        <div id="ngoStep2" class="ngo-step w-100 row" style="display:none;">
+            <div class="col-md-12">
+                <h5 class="text-secondary">Step 2: Account Credentials</h5>
+                <hr>
+            </div>
+            <div class="form-group col-md-6">
+                <label>Username</label>
+                <input type="text" name="username" class="form-control" required minlength="4" oninput="validateUsername(this)">
+                <small class="text-danger error-msg"></small>
+                <small class="valid-msg" style="display:none; color: green;">Username available ✔</small>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>Password</label>
+                <input type="password" name="password" id="ngoPassword" class="form-control" 
+                    required minlength="6" oninput="validatePassword()">
+                <small class="text-danger error-msg"></small>
+                <small class="valid-msg" style="display:none; color: green;">Strong password ✔</small>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>Confirm Password</label>
+                <input type="password" name="confirm_password" id="ngoConfirmPassword" class="form-control" 
+                    required oninput="validateConfirmPassword()">
+                <small class="text-danger error-msg"></small>
+                <small class="valid-msg" style="display:none; color: green;">Passwords match ✔</small>
+            </div>
+            <div class="form-group col-md-12 d-flex justify-content-between">
+                <button type="button" class="btn btn-secondary" onclick="ngoPrev(2)">Previous</button>
+                <button type="button" class="btn btn-primary" onclick="validateAndNext(2)">Next</button>
+            </div>
+        </div>
+
+        <div id="ngoStep3" class="ngo-step w-100 row" style="display:none;">
+            <div class="col-md-12">
+                <h5 class="text-success">Step 3: Bank Account Details</h5>
+                <hr>
+            </div>
+            <div class="form-group col-md-6">
+                <label>Bank Name</label>
+                <input type="text" 
+                    name="bank_name" 
+                    oninput="allowOnlyLetters(this)" 
+                    class="form-control" 
+                    required>
+                <small class="text-danger error-msg"></small>
+                <small class="valid-msg" style="display:none; color: green;">Looks good ✔</small>
+            </div>
+            <div class="form-group col-md-6">
+                <label>Account Holder Name</label>
+                <input type="text" 
+                    name="account_holder_name" 
+                    id="account_holder_name" 
+                    class="form-control" 
+                    required 
+                    oninput="accountholdervalidation(this)">
+                <small class="text-danger error-msg"></small>
+                <small class="valid-msg" style="display:none; color: green;">Name looks valid ✔</small>
+            </div>
+            <div class="form-group col-md-6">
+                <label>Account Number</label>
+                <input type="text" name="account_number" id="account_number" class="form-control" 
+                    required oninput="validateAccountNumber(this)">
+                <small class="text-danger error-msg"></small>
+                <small class="valid-msg">Valid account format ✔</small>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>IFSC Code</label>
+                <input type="text" name="ifsc_code" id="ifsc_code" class="form-control" 
+                    required placeholder="e.g. SBIN0001234" oninput="validateIFSC(this)">
+                <small class="text-danger error-msg"></small>
+                <small class="valid-msg">Valid IFSC format ✔</small>
+            </div>
+            <div class="form-group col-md-12 d-flex justify-content-between">
+                <button type="button" class="btn btn-secondary" onclick="ngoPrev(3)">Previous</button>
+                <button type="button" class="btn btn-primary" onclick="validateAndNext(3)">Next</button>
+            </div>
+        </div>
+
+        <div id="ngoStep4" class="ngo-step w-100 row" style="display:none;">
+            <div class="col-md-12">
+                <h5 class="text-warning">Step 4: Managing Trustee Details</h5>
+                <hr>
+            </div>
+            <div class="form-group col-md-6">
+                <label>Managing Trustee Name</label>
+                <input type="text" name="trustee_name" class="form-control" required oninput="allowOnlyLetters(this)">
+                <small class="text-danger error-msg"></small>
+                <small class="valid-msg">Wow Nice Name ✔</small>
+            </div>
+            <div class="form-group col-md-6">
+                <label>Official Contact Number</label>
+                <input type="tel" name="phone" id="phone" class="form-control" 
+                    required oninput="validatePhone(this)">
+                <small class="text-danger error-msg"></small>
+                <small class="valid-msg">Valid Contact Number ✔</small>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>Official Email</label>
+                <input type="email" name="email" id="ngo_email" class="form-control" 
+                    required oninput="validateEmail(this)">
+                <small class="text-danger error-msg"></small>
+                <small class="valid-msg">Valid Email ✔</small>
+            </div>
+            <div class="form-group col-md-12">
+                <label>Organization Description</label>
+                <textarea 
+                    name="organization_description" 
+                    class="form-control" 
+                    required 
+                    minlength="20" 
+                    oninput="validateDescription(this)">
+                </textarea>
+                <small class="text-danger error-msg"></small>
+                <small class="valid-msg" style="display:none; color: green;">Looks good ✔</small>
+            </div>
+            <div class="form-group col-md-12 d-flex justify-content-between">
+                <button type="button" class="btn btn-secondary" onclick="ngoPrev(4)">Previous</button>
+                <button type="button" class="btn btn-primary" onclick="validateAndNext(4)">Next</button>
+            </div>
+        </div>
+
+        <div id="ngoStep5" class="ngo-step w-100 row" style="display:none;">
+            <div class="col-md-12">
+                <h5 class="text-danger">Step 5: Upload Documents</h5>
+                <hr>
+            </div>
+            <div class="form-group col-md-6">
+                <label>Trust Deed</label>
+                <input type="file" name="trust_deed" class="form-control" required onchange="clearError(this)">
+                <small class="text-danger error-msg"></small>
+            </div>
+            <div class="form-group col-md-6">
+                <label>PAN Card</label>
+                <input type="file" name="pan_card" class="form-control" required onchange="clearError(this)">
+                <small class="text-danger error-msg"></small>
+            </div>
+            <div class="form-group col-md-6">
+                <label>12A Certificate</label>
+                <input type="file" name="certificate_12a" class="form-control" required onchange="clearError(this)">
+                <small class="text-danger error-msg"></small>
+            </div>
+            <div class="form-group col-md-6">
+                <label>Cancelled Cheque</label>
+                <input type="file" name="cancelled_check" class="form-control" required onchange="clearError(this)">
+                <small class="text-danger error-msg"></small>
+            </div>
+            <div class="form-group col-md-12 d-flex justify-content-between">
+                <button type="button" class="btn btn-secondary" onclick="ngoPrev(5)">Previous</button>
+                <button type="submit" class="btn btn-success">Submit Registration</button>
+            </div>
+        </div>
+    </form>
+        </div>
+    </div>
+</section>
+<script>
+function scrollToForm() {
+    const form = document.getElementById("ngoForm");
+    if (!form) return;
+
+    const offset = 120;
+    const top = form.getBoundingClientRect().top + window.pageYOffset - offset;
+
+    window.scrollTo({
+        top: top,
+        behavior: "smooth"
+    });
+}
+</script>
+<script>
+
+    // Navigation logic for the NGO multi-step form
+    function ngoPrev(step) {
+    document.getElementById("ngoStep" + step).style.display = "none";
+    document.getElementById("ngoStep" + (step - 1)).style.display = "flex";
+
+    setTimeout(() => {
+        scrollToForm();
+    }, 100);
+}
+</script>
+<script>
+function showError(input, message) {
+    const group = input.closest('.form-group');
+    const error = group.querySelector(".error-msg");
+    if(error) { error.innerText = message; error.style.display = "block"; }
+    input.classList.add("is-invalid");
+}
+
+function clearError(input) {
+    const group = input.closest('.form-group');
+    const error = group.querySelector(".error-msg");
+    if(error) error.style.display = "none";
+    input.classList.remove("is-invalid");
+}
+
+function validateAndNext(step) {
+    const currentStepDiv = document.getElementById("ngoStep" + step);
+    const inputs = currentStepDiv.querySelectorAll("input, textarea");
+    let isValid = true;
+
+    inputs.forEach(input => {
+        if (input.hasAttribute('required') && input.value.trim() === "") {
+            showError(input, "This field is required");
+            isValid = false;
+        } 
+        else if (input.classList.contains('is-invalid')) {
+            isValid = false;
+        }
+    });
+
+    if (isValid) {
+        currentStepDiv.style.display = "none";
+
+        const nextStep = document.getElementById("ngoStep" + (step + 1));
+        if (nextStep) {
+            nextStep.style.display = "flex";
+
+            // 🔥 SCROLL AFTER STEP CHANGE
+            setTimeout(() => {
+                scrollToForm();
+            }, 100);
+        }
+    }
+}
+</script>
+<script src="{% static 'home/js/ngo_reg_validation.js' %}"></script>
+<script>
+window.addEventListener("load", function () {
+    setTimeout(() => {
+        scrollToForm();
+    }, 500);
+});
+</script>
+
+{% endblock %}
